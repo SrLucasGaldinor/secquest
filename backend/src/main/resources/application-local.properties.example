@@ -1,0 +1,5 @@
+# Copie para application-local.properties (mesma pasta) e preencha a senha.
+# O arquivo application-local.properties NÃO é versionado.
+spring.datasource.url=jdbc:postgresql://localhost:5432/secquest
+spring.datasource.username=secquest
+spring.datasource.password=TROQUE_PELA_SUA_SENHA
