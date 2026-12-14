@@ -1,0 +1,18 @@
+# Segredos e configuração local
+.env
+.env.*
+**/application-local.properties
+
+# Gerados
+node_modules/
+target/
+dist/
+*.log
+*.tsbuildinfo
+
+# Editores e sistema
+.idea/
+.vscode/
+*.iml
+.DS_Store
+Thumbs.db
