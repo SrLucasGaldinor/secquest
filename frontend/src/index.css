@@ -1,0 +1,131 @@
+/* Paleta e fontes do protótipo. */
+:root {
+  --fundo: #080c10;
+  --cartao: #0e141b;
+  --borda: #1f2a36;
+  --texto: #e6edf3;
+  --texto-suave: #8a97a8;
+  --destaque: #3ddc84;
+  --alerta: #f5a524;
+  --mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  color-scheme: dark;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background-color: var(--fundo);
+  background-image: radial-gradient(#141c25 1px, transparent 1px);
+  background-size: 22px 22px;
+  color: var(--texto);
+  font-family: Inter, system-ui, sans-serif;
+}
+
+.tela {
+  box-sizing: border-box;
+  max-width: 420px;
+  margin: 0 auto;
+  padding: 24px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+h1 {
+  margin: 0;
+  font-family: var(--mono);
+  font-weight: 800;
+  font-size: 24px;
+  letter-spacing: -0.02em;
+}
+
+h1 span {
+  color: var(--destaque);
+}
+
+.cartao {
+  background: var(--cartao);
+  border: 1px solid var(--borda);
+  border-radius: 10px;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+h2,
+dt {
+  font-family: var(--mono);
+  font-size: 12px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--texto-suave);
+}
+
+h2 {
+  margin: 0;
+  font-weight: 700;
+}
+
+dl {
+  margin: 0;
+}
+
+dl div {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--borda);
+}
+
+dt {
+  font-weight: 500;
+}
+
+dd {
+  margin: 0;
+  font-family: var(--mono);
+  font-weight: 700;
+  font-size: 13px;
+  text-align: right;
+}
+
+dd.ok {
+  color: var(--destaque);
+}
+
+dd.falha {
+  color: var(--alerta);
+}
+
+.erro {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.45;
+  color: var(--alerta);
+}
+
+button {
+  min-height: 48px;
+  border: 1px solid var(--destaque);
+  border-radius: 8px;
+  background: transparent;
+  color: var(--destaque);
+  font-family: var(--mono);
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+button:disabled {
+  opacity: 0.5;
+  cursor: progress;
+}
+
+button:focus-visible {
+  outline: 2px solid var(--destaque);
+  outline-offset: 2px;
+}
