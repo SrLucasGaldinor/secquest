@@ -135,3 +135,19 @@ export function estadoDaOfensiva(o: {
   if (o.atual > 0) return 'alerta'
   return 'inativa'
 }
+
+/** Texto de apoio do progresso da sessão (Estudo e Leitura). */
+export function legendaDoProgresso(a: Atividade, e: Efeito): string {
+  const total = a.total ?? 0
+  if (a.categoria === 'ESTUDO') {
+    return `> ${e.done}/${total} ${unitOf(a)}${e.finishNow ? ' · conclui a atividade ao salvar' : ` · faltam ${total - e.done}`}`
+  }
+  return `> ${e.done}/${total} Pgs${e.delta > 0 ? ` · +${e.delta} nesta sessão` : ''}${e.finishNow ? ' · conclui o livro ao salvar' : ''}`
+}
+
+/** Frase do alerta de ofensiva: quanto falta para o fim do dia do servidor. */
+export function textoDaContagem(msRestante: number): string {
+  const h = Math.floor(msRestante / 3600000)
+  const m = Math.floor((msRestante % 3600000) / 60000)
+  return `Registre algo em ${h}h ${pad(m)}min ou ela zera.`
+}

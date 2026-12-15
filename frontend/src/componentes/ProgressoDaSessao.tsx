@@ -1,6 +1,6 @@
 import type { Atividade } from '../api/atividades'
 import { useApp } from '../contexto'
-import { progEff, unitOf } from '../formato'
+import { legendaDoProgresso, progEff } from '../formato'
 
 /** Quanto da atividade esta sessão avança. Estudo: salas ou aulas; Leitura: a página em que parou. */
 export function ProgressoDaSessao({ atividade }: { atividade: Atividade }) {
@@ -18,10 +18,7 @@ export function ProgressoDaSessao({ atividade }: { atividade: Atividade }) {
     atividade.categoria === 'ESTUDO'
       ? `${atividade.unidade === 'AULAS' ? 'Aulas' : 'Salas'} concluídas nesta sessão`
       : 'Parei na página'
-  const legenda =
-    atividade.categoria === 'ESTUDO'
-      ? `> ${eff.done}/${total} ${unitOf(atividade)}${eff.finishNow ? ' · conclui a atividade ao salvar' : ` · faltam ${total - eff.done}`}`
-      : `> ${eff.done}/${total} Pgs${eff.delta > 0 ? ` · +${eff.delta} nesta sessão` : ''}${eff.finishNow ? ' · conclui o livro ao salvar' : ''}`
+  const legenda = legendaDoProgresso(atividade, eff)
 
   return (
     <div className="painel col g12">

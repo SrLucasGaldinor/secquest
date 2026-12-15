@@ -8,7 +8,7 @@ import { Erro } from '../componentes/Erro'
 import { Cadeado, Check, Lua, Play } from '../componentes/Icones'
 import { Ladrilho } from '../componentes/Ladrilho'
 import { useApp } from '../contexto'
-import { estadoDaOfensiva, fmtMin, pad, passouDoEstimado, plural, porcentagem, textoDoProgresso } from '../formato'
+import { estadoDaOfensiva, fmtMin, passouDoEstimado, plural, porcentagem, textoDaContagem, textoDoProgresso } from '../formato'
 
 const DIAS = ['SEG', 'TER', 'QUA', 'QUI', 'SEX', 'SÁB', 'DOM']
 
@@ -28,8 +28,6 @@ function PainelDaOfensiva() {
   const o = resumo.ofensiva
   const situacao = estadoDaOfensiva(o)
   const restante = Math.max(0, Date.parse(resumo.fimDoDia) - agora)
-  const horas = Math.floor(restante / 3600000)
-  const minutos = Math.floor((restante % 3600000) / 60000)
 
   // Ao passar da meia-noite do servidor, busca o resumo do novo dia.
   useEffect(() => {
@@ -39,7 +37,7 @@ function PainelDaOfensiva() {
   const textos = {
     ok: ['OK', 'Ofensiva garantida', `Você já registrou ${fmtMin(resumo.minutosHoje)} hoje. Amanhã a sequência continua.`],
     descanso: ['DESCANSO', 'Dia de descanso', 'Ofensiva protegida pelo bloqueio semanal.'],
-    alerta: ['ALERTA', 'Sua ofensiva está em risco', `Registre algo em ${horas}h ${pad(minutos)}min ou ela zera.`],
+    alerta: ['ALERTA', 'Sua ofensiva está em risco', textoDaContagem(restante)],
     inativa: ['INATIVA', 'Sem ofensiva ainda', 'Registre a primeira atividade de hoje para acender a chama.'],
   }[situacao]
 
