@@ -6,6 +6,7 @@ App pessoal gamificado para monitorar estudos de Segurança da Informação. Um 
 
 - Backend (`backend/`): Java 21 + Spring Boot + PostgreSQL + Flyway.
 - Frontend (`frontend/`): React + Vite + TypeScript, PWA.
+- Persistência: Spring Data JPA com schema só pelo Flyway (`ddl-auto=validate`); regras puras em `com.secquest.regras`; testes em H2.
 
 ## Regras do projeto
 
