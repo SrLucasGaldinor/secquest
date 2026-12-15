@@ -15,7 +15,7 @@
 
 ## 1. Objetivo
 
-> O SecQuest é um app pessoal para acompanhar, de forma gamificada, os estudos de Segurança da Informação. Nesta fase existe apenas o esqueleto do projeto: backend, banco de dados e uma tela que mostra o status do servidor. Nenhuma regra do app foi implementada ainda.
+> O SecQuest é um app pessoal para acompanhar, de forma gamificada, os estudos de Segurança da Informação. Já é possível cadastrar atividades, registrar sessões de estudo (manualmente ou com cronômetro) e acompanhar XP, nível, ofensiva e bloqueio semanal pelo computador.
 
 ---
 
@@ -24,6 +24,7 @@
 | Etapa | Descrição                                  | Status    | Documento                                        |
 | ----- | ------------------------------------------ | --------- | ------------------------------------------------ |
 | 01    | Esqueleto do projeto (backend, banco, PWA) | Concluída | [01-esqueleto.md](docs/etapas/01-esqueleto.md)   |
+| 02    | Núcleo de monitoramento (regras, API, telas) | Concluída | [02-nucleo-monitoramento.md](docs/etapas/02-nucleo-monitoramento.md) |
 
 ---
 
@@ -31,8 +32,8 @@
 
 | Componente   | Tecnologia                               |
 | ------------ | ---------------------------------------- |
-| **Backend**  | Java 21, Spring Boot 4.2.0, Maven Wrapper |
-| **Banco**    | PostgreSQL 18, Flyway                    |
+| **Backend**  | Java 21, Spring Boot 4.2.0, Spring Data JPA, Maven Wrapper |
+| **Banco**    | PostgreSQL 18, Flyway (H2 nos testes)    |
 | **Frontend** | React 19, Vite 8, TypeScript, PWA        |
 
 ### Estrutura
@@ -46,15 +47,37 @@ secquest/
 
 ---
 
-## 4. Como Rodar
+## 4. API e Telas
 
-### 4.1 Pré-requisitos
+| Método e rota | O que faz |
+| ------------- | --------- |
+| `GET /api/saude` | Status do servidor e do banco |
+| `GET /api/resumo` | Data de hoje, XP, nível, título e ofensiva |
+| `GET /api/titulos` | Lista dos 20 títulos |
+| `POST /api/atividades` | Cria uma atividade |
+| `GET /api/atividades?categoria=&concluida=` | Lista atividades, com os minutos registrados |
+| `PATCH /api/atividades/{id}` | Edita nome e total |
+| `POST /api/registros` | Registra uma sessão no dia de hoje |
+| `GET /api/registros?mes=AAAA-MM` ou `?dia=AAAA-MM-DD` | Registros, mais recentes primeiro |
+| `PATCH /api/registros/{id}` | Edita minutos e nota |
+| `POST /api/descansos` | Usa o bloqueio semanal hoje |
+| `GET /api/descansos?mes=AAAA-MM` | Dias de descanso do mês |
+
+Não há rota para apagar.
+
+**Telas:** Hoje, Registrar, Histórico, Atividades e Herói.
+
+---
+
+## 5. Como Rodar
+
+### 5.1 Pré-requisitos
 
 - JDK 21 ativo no terminal (`java -version` deve mostrar 21)
 - Node.js 24
 - PostgreSQL 18 rodando em `localhost:5432`
 
-### 4.2 Criar o banco e o usuário (uma única vez)
+### 5.2 Criar o banco e o usuário (uma única vez)
 
 **Passos:**
 
@@ -91,7 +114,7 @@ CREATE DATABASE secquest OWNER secquest ENCODING 'UTF8';
 
 As tabelas são criadas pelo Flyway quando o backend sobe.
 
-### 4.3 Configurar a conexão local
+### 5.3 Configurar a conexão local
 
 A partir da raiz do projeto:
 
@@ -105,7 +128,7 @@ Trocar `TROQUE_PELA_SUA_SENHA` pela senha criada no passo 3. O arquivo não é v
 
 > No formato `.properties`, a barra invertida (`\`) precisa ser escrita em dobro. Evite também acentos na senha.
 
-### 4.4 Subir o backend
+### 5.4 Subir o backend
 
 ```powershell
 cd backend
@@ -114,7 +137,7 @@ cd backend
 
 Disponível em `http://localhost:8080/api/saude`.
 
-### 4.5 Subir o frontend (em outro terminal)
+### 5.5 Subir o frontend (em outro terminal)
 
 ```powershell
 cd frontend
@@ -126,7 +149,7 @@ Abrir `http://localhost:5173`.
 
 ---
 
-## 5. Como Testar
+## 6. Como Testar
 
 ```powershell
 cd backend

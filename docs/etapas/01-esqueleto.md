@@ -49,7 +49,7 @@
 
 ## 3. Como rodar
 
-Passo a passo completo, incluindo a criação do banco, na seção 4 do [README.md](../../README.md).
+Passo a passo completo, incluindo a criação do banco, na seção 5 do [README.md](../../README.md).
 
 ---
 
