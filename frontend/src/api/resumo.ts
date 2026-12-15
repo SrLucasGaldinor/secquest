@@ -1,7 +1,13 @@
 import { requisitar } from './http'
 
+export type DiaDaSemana = { data: string; registrou: boolean; descanso: boolean }
+
 export type Resumo = {
   hoje: string
+  /** Instante (ISO) em que o dia do app termina: meia-noite em São Paulo. */
+  fimDoDia: string
+  xpPorMinuto: number
+  minutosHoje: number
   xpTotal: number
   nivel: number
   xpNoNivel: number
@@ -15,8 +21,16 @@ export type Resumo = {
     bloqueioDisponivel: boolean
     podeUsarBloqueio: boolean
   }
+  semana: { dias: DiaDaSemana[]; minutos: number }
+  totais: {
+    minutosTotal: number
+    minutosEstudo: number
+    minutosLeitura: number
+    minutosProjeto: number
+    diasComRegistro: number
+    /** Primeiro dia com registro ou descanso; limita o calendário. */
+    primeiroDia: string | null
+  }
 }
 
 export const buscarResumo = () => requisitar<Resumo>('/api/resumo')
-
-export const buscarTitulos = () => requisitar<string[]>('/api/titulos')

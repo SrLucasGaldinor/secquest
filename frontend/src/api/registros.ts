@@ -1,4 +1,4 @@
-import type { Categoria } from './atividades'
+import type { Categoria, Unidade } from './atividades'
 import { requisitar } from './http'
 
 export type Registro = {
@@ -6,6 +6,7 @@ export type Registro = {
   atividadeId: number
   atividadeNome: string
   categoria: Categoria
+  atividadeUnidade: Unidade | null
   data: string
   minutos: number
   paginas: number
@@ -15,11 +16,9 @@ export type Registro = {
 
 export type NovoRegistro = {
   atividadeId: number
-  minutos?: number
-  nota?: string
+  minutos: number
   unidadesConcluidas?: number
   paginaAtual?: number
-  concluirAtividade?: boolean
 }
 
 export const registrosDoDia = (dia: string) =>

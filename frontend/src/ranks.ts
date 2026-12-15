@@ -1,0 +1,23 @@
+// Cores dos 20 ranks. Os títulos e os níveis vêm do servidor; aqui só a apresentação.
+export const RANKS = [
+  { titulo: 'NOOB', cor: '#8a97a8' },
+  { titulo: 'Script Kid', cor: '#3ddc84' },
+  { titulo: 'Estagiário SOC', cor: '#38bdf8' },
+  { titulo: 'Analista N1', cor: '#22d3ee' },
+  { titulo: 'Analista N2', cor: '#818cf8' },
+  { titulo: 'Admin', cor: '#60a5fa' },
+  { titulo: 'Pentester Jr', cor: '#dc2626' },
+  { titulo: 'Pentester', cor: '#fb923c' },
+  { titulo: 'Threat Hunter', cor: '#2dd4bf' },
+  { titulo: 'Bug Hunter', cor: '#84cc16' },
+  { titulo: 'Red Team', cor: '#ff5c5c' },
+  { titulo: 'Reverse Engineer', cor: '#f472b6' },
+  { titulo: 'Exploit Dev', cor: '#c084fc' },
+  { titulo: 'Zero-Day', cor: '#ef4444' },
+  { titulo: 'Elite', cor: '#a78bfa' },
+  { titulo: 'Guru', cor: '#e879f9' },
+  { titulo: 'Ghost', cor: '#e6edf3' },
+  { titulo: 'Mr. Robot', cor: '#fb7185' },
+  { titulo: 'APT', cor: '#991b1b' },
+  { titulo: 'Lenda', cor: '#fbbf24' },
+] as const
