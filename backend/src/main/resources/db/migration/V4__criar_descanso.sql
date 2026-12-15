@@ -1,0 +1,4 @@
+CREATE TABLE descanso (
+    data DATE PRIMARY KEY,
+    criado_em TIMESTAMP WITH TIME ZONE NOT NULL
+);

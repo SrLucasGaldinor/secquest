@@ -1,0 +1,12 @@
+CREATE TABLE registro (
+    id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    atividade_id BIGINT NOT NULL REFERENCES atividade (id) ON DELETE RESTRICT,
+    data DATE NOT NULL,
+    minutos INTEGER NOT NULL CHECK (minutos BETWEEN 1 AND 600),
+    paginas INTEGER NOT NULL DEFAULT 0,
+    unidades INTEGER NOT NULL DEFAULT 0,
+    nota VARCHAR(200),
+    criado_em TIMESTAMP WITH TIME ZONE NOT NULL
+);
+
+CREATE INDEX idx_registro_data ON registro (data);
