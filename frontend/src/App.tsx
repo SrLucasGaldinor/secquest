@@ -1,77 +1,45 @@
-import { useCallback, useEffect, useState } from 'react'
-import { buscarSaude, type Saude } from './api/saude'
+import { useSyncExternalStore } from 'react'
+import { Atividades } from './telas/Atividades'
+import { Heroi } from './telas/Heroi'
+import { Historico } from './telas/Historico'
+import { Hoje } from './telas/Hoje'
+import { Registrar } from './telas/Registrar'
 
-type Estado =
-  | { fase: 'carregando' }
-  | { fase: 'pronto'; saude: Saude }
-  | { fase: 'erro'; mensagem: string }
+// Navegação por abas com o "#" do endereço: recarregar e o botão voltar funcionam sem biblioteca.
+const TELAS = [
+  { id: 'hoje', nome: 'Hoje', Tela: Hoje },
+  { id: 'registrar', nome: 'Registrar', Tela: Registrar },
+  { id: 'historico', nome: 'Histórico', Tela: Historico },
+  { id: 'atividades', nome: 'Atividades', Tela: Atividades },
+  { id: 'heroi', nome: 'Herói', Tela: Heroi },
+]
 
-const formatadorHora = new Intl.DateTimeFormat('pt-BR', {
-  timeZone: 'America/Sao_Paulo',
-  dateStyle: 'short',
-  timeStyle: 'medium',
-})
-
-function consultar(): Promise<Estado> {
-  return buscarSaude().then(
-    (saude): Estado => ({ fase: 'pronto', saude }),
-    (erro: Error): Estado => ({ fase: 'erro', mensagem: erro.message }),
-  )
+function assinar(avisar: () => void) {
+  window.addEventListener('hashchange', avisar)
+  return () => window.removeEventListener('hashchange', avisar)
 }
 
 export default function App() {
-  const [estado, setEstado] = useState<Estado>({ fase: 'carregando' })
-
-  const atualizar = useCallback(() => {
-    setEstado({ fase: 'carregando' })
-    void consultar().then(setEstado)
-  }, [])
-
-  useEffect(() => {
-    void consultar().then(setEstado)
-  }, [])
-
-  const carregando = estado.fase === 'carregando'
-  const saude = estado.fase === 'pronto' ? estado.saude : null
-
-  let backend = { texto: 'verificando…', classe: '' }
-  if (saude) backend = { texto: 'online', classe: 'ok' }
-  if (estado.fase === 'erro') backend = { texto: 'sem resposta', classe: 'falha' }
+  const endereco = useSyncExternalStore(assinar, () => window.location.hash)
+  const atual = TELAS.find((t) => `#${t.id}` === endereco) ?? TELAS[0]
 
   return (
-    <main className="tela">
-      <h1>
-        SecQuest<span aria-hidden="true">_</span>
-      </h1>
-
-      <section className="cartao" aria-labelledby="titulo-status" aria-busy={carregando}>
-        <h2 id="titulo-status">Status do servidor</h2>
-
-        <dl aria-live="polite">
-          <div>
-            <dt>Backend</dt>
-            <dd className={backend.classe}>{backend.texto}</dd>
-          </div>
-          <div>
-            <dt>Banco</dt>
-            <dd className={saude?.banco ?? ''}>{saude?.banco ?? '—'}</dd>
-          </div>
-          <div>
-            <dt>Hora do servidor</dt>
-            <dd>{saude ? formatadorHora.format(new Date(saude.horaServidor)) : '—'}</dd>
-          </div>
-        </dl>
-
-        {estado.fase === 'erro' && (
-          <p className="erro" role="alert">
-            {estado.mensagem}
-          </p>
-        )}
-
-        <button type="button" onClick={atualizar} disabled={carregando}>
-          Atualizar
-        </button>
-      </section>
-    </main>
+    <>
+      <header className="topo">
+        <h1>
+          SecQuest<span aria-hidden="true">_</span>
+        </h1>
+        <nav aria-label="Telas">
+          {TELAS.map((t) => (
+            <a key={t.id} href={`#${t.id}`} aria-current={t.id === atual.id ? 'page' : undefined}>
+              {t.nome}
+            </a>
+          ))}
+        </nav>
+      </header>
+      <main className="tela">
+        <atual.Tela />
+      </main>
+    </>
   )
 }
