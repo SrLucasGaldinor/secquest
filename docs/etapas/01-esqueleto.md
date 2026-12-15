@@ -87,7 +87,9 @@ Feito com um **cluster PostgreSQL 18 temporário** (porta 55432), criado só par
 | Backend parado                      | Tela mostra `sem resposta` e a mensagem de erro          |
 | Build de produção (`npm run preview`) | Service worker ativo, shell em cache, nada de `/api`   |
 
-**Não testado:** a conexão com o banco `secquest` no PostgreSQL da máquina (porta 5432), o comando interativo `\password`, a instalação do PWA e o uso em celular.
+**Banco real (14 de Dezembro de 2026, depois da entrega):** com o `application-local.properties` preenchido, o backend conectou no banco `secquest` do PostgreSQL 18.4 (porta 5432), o Flyway validou a migration V1 (schema na versão 1) e `GET /api/saude` respondeu HTTP 200 com `banco: ok`.
+
+**Não testado:** a instalação do PWA e o uso em celular.
 
 ---
 
