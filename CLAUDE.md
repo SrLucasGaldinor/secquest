@@ -6,6 +6,8 @@ App pessoal gamificado para monitorar estudos de Segurança da Informação. Um 
 
 - Backend (`backend/`): Java 21 + Spring Boot + PostgreSQL + Flyway.
 - Frontend (`frontend/`): React + Vite + TypeScript, PWA.
+- Configuração local do banco: `backend/config/application-local.properties` (ignorado pelo git e fora do jar; só o `.example` é versionado). Pacote completo: `scripts/gerar-pacote.ps1`.
+- Acesso pelo celular só pela tailnet (`tailscale serve`). NUNCA expor o app com `tailscale funnel`: não há login.
 - Persistência: Spring Data JPA com schema só pelo Flyway (`ddl-auto=validate`); regras puras em `com.secquest.regras`; testes em H2.
 
 ## Regras do projeto

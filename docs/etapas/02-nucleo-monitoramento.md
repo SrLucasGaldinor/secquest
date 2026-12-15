@@ -154,7 +154,7 @@ Boa parte dos cliques foi automatizada por script na própria página. O caso de
 
 **Etapa 03:** publicar e instalar no Android (HTTPS).
 
-Ponto de atenção: hoje o `application-local.properties` é copiado para dentro do `.jar` gerado. Isso precisa ser resolvido antes de publicar.
+Ponto de atenção (resolvido na [Etapa 03](03-publicacao-android.md)): nesta etapa o `application-local.properties` era copiado para dentro do `.jar` gerado. Agora ele fica em `backend/config/`, fora do jar.
 
 ---
 

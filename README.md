@@ -15,7 +15,7 @@
 
 ## 1. Objetivo
 
-> O SecQuest é um app pessoal para acompanhar, de forma gamificada, os estudos de Segurança da Informação. Já é possível cadastrar atividades, registrar sessões de estudo (manualmente ou com cronômetro) e acompanhar XP, nível, ofensiva e bloqueio semanal pelo computador.
+> O SecQuest é um app pessoal para acompanhar, de forma gamificada, os estudos de Segurança da Informação. Já é possível cadastrar atividades, registrar sessões de estudo (manualmente ou com cronômetro) e acompanhar XP, nível, ofensiva e bloqueio semanal pelo computador e pelo celular Android (PWA instalado, via Tailscale).
 
 ---
 
@@ -25,6 +25,7 @@
 | ----- | ------------------------------------------ | --------- | ------------------------------------------------ |
 | 01    | Esqueleto do projeto (backend, banco, PWA) | Concluída | [01-esqueleto.md](docs/etapas/01-esqueleto.md)   |
 | 02    | Núcleo de monitoramento (regras, API, telas) | Concluída | [02-nucleo-monitoramento.md](docs/etapas/02-nucleo-monitoramento.md) |
+| 03    | Pacote único, HTTPS pelo Tailscale e PWA no Android | Concluída | [03-publicacao-android.md](docs/etapas/03-publicacao-android.md) |
 
 ---
 
@@ -41,7 +42,9 @@
 ```
 secquest/
   backend/       Spring Boot
+  backend/config/  Configuração local do banco (o arquivo real não é versionado)
   frontend/      React + Vite + TypeScript (PWA)
+  scripts/       gerar-pacote.ps1 (gera o .jar completo)
   docs/etapas/   Documentação de cada etapa
 ```
 
@@ -119,12 +122,12 @@ As tabelas são criadas pelo Flyway quando o backend sobe.
 A partir da raiz do projeto:
 
 ```powershell
-cd backend\src\main\resources
+cd backend\config
 Copy-Item application-local.properties.example application-local.properties
 notepad application-local.properties
 ```
 
-Trocar `TROQUE_PELA_SUA_SENHA` pela senha criada no passo 3. O arquivo não é versionado.
+Trocar `TROQUE_PELA_SUA_SENHA` pela senha criada no passo 3. O arquivo não é versionado e fica fora do `.jar`. O Spring Boot lê `./config/` a partir da pasta `backend`, onde `mvnw spring-boot:run` e `java -jar` são iniciados. Alternativa sem arquivo: as variáveis de ambiente `SECQUEST_DB_URL`, `SECQUEST_DB_USER` e `SECQUEST_DB_PASSWORD`.
 
 > No formato `.properties`, a barra invertida (`\`) precisa ser escrita em dobro. Evite também acentos na senha.
 
@@ -146,6 +149,52 @@ npm run dev
 ```
 
 Abrir `http://localhost:5173`.
+
+### 5.6 Gerar o pacote e rodar o .jar (API e tela juntas)
+
+Na raiz do projeto:
+
+```powershell
+.\scripts\gerar-pacote.ps1
+```
+
+O script roda `npm ci`, lint, build e `mvnw -Pempacotar clean package`, e confere que o jar tem a tela e não tem `application-local.properties`. Para subir:
+
+```powershell
+cd backend
+java -jar target\secquest-backend-0.1.0.jar
+```
+
+Abrir `http://localhost:8080/`. O backend escuta só em `localhost`.
+
+### 5.7 Acesso pelo celular (Tailscale, só na tailnet)
+
+1. Criar a conta no Tailscale (plano pessoal gratuito) e instalar o cliente no PC e o app no celular, com a mesma conta.
+2. Dar ao PC um nome neutro no painel de administração (ele aparece em um certificado HTTPS público) e, na página **DNS**, conferir **MagicDNS** e **HTTPS Certificates** ligados.
+3. Com o `.jar` rodando: `tailscale serve --bg --https=8443 8080`.
+4. Conferir com `tailscale serve status`: deve aparecer `(tailnet only)`.
+
+O endereço fica `https://<nome-da-maquina>.<nome-da-tailnet>.ts.net:8443/`. Nunca usar `tailscale funnel`: o app não tem login e só pode ser visto dentro da tailnet.
+
+### 5.8 Instalar no Android
+
+Com o Tailscale ligado no celular, abrir o endereço acima (com `https://` e `:8443`) no navegador, usar **Instalar app** ou **Adicionar à tela inicial** e abrir pelo ícone novo. Para funcionar: PC ligado, `.jar` rodando e Tailscale ligado no PC e no celular.
+
+### 5.9 Backup manual do banco
+
+O backup contém todos os estudos; guarde-o fora do repositório (por exemplo `C:\Users\Test_\backups-secquest\`), que nunca entra no Git. O `pg_dump` pede a senha; não a coloque em comando nem em arquivo.
+
+```powershell
+& "C:\Program Files\PostgreSQL\18\bin\pg_dump.exe" -U secquest -h localhost -F c -f C:\Users\Test_\backups-secquest\secquest-AAAA-MM-DD.dump secquest
+```
+
+Restauração em um banco novo (criado antes com `CREATE DATABASE secquest_restaurado OWNER secquest;`):
+
+```powershell
+& "C:\Program Files\PostgreSQL\18\bin\pg_restore.exe" -U secquest -h localhost -d secquest_restaurado --no-owner C:\Users\Test_\backups-secquest\secquest-AAAA-MM-DD.dump
+```
+
+Detalhes e verificações em [03-publicacao-android.md](docs/etapas/03-publicacao-android.md).
 
 ---
 
