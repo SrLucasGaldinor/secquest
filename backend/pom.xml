@@ -65,4 +65,39 @@
 		</plugins>
 	</build>
 
+	<profiles>
+		<!--
+			Pacote completo (API + tela). Não é ativado por padrão: o "mvnw test" do dia a dia não depende do frontend.
+			Use scripts/gerar-pacote.ps1, que gera frontend/dist e chama: mvnw -Pempacotar clean package
+		-->
+		<profile>
+			<id>empacotar</id>
+			<build>
+				<plugins>
+					<plugin>
+						<groupId>org.apache.maven.plugins</groupId>
+						<artifactId>maven-resources-plugin</artifactId>
+						<executions>
+							<execution>
+								<id>copiar-frontend</id>
+								<phase>process-resources</phase>
+								<goals>
+									<goal>copy-resources</goal>
+								</goals>
+								<configuration>
+									<outputDirectory>${project.build.outputDirectory}/static</outputDirectory>
+									<resources>
+										<resource>
+											<directory>${project.basedir}/../frontend/dist</directory>
+										</resource>
+									</resources>
+								</configuration>
+							</execution>
+						</executions>
+					</plugin>
+				</plugins>
+			</build>
+		</profile>
+	</profiles>
+
 </project>
