@@ -1,0 +1,9 @@
+# Modelo da configuração local do banco.
+# Copie este arquivo para backend/config/application-local.properties (mesma pasta,
+# sem o ".example") e preencha a senha. O arquivo real NÃO é versionado e fica
+# FORA do .jar: o Spring Boot lê ./config/ a partir da pasta onde o programa é iniciado
+# (a pasta backend), tanto em `mvnw spring-boot:run` quanto em `java -jar`.
+# Alternativa sem arquivo: variáveis de ambiente SECQUEST_DB_URL, SECQUEST_DB_USER e SECQUEST_DB_PASSWORD.
+spring.datasource.url=jdbc:postgresql://localhost:5432/secquest
+spring.datasource.username=secquest
+spring.datasource.password=TROQUE_PELA_SUA_SENHA
