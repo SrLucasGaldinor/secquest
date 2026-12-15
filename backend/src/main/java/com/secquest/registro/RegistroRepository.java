@@ -1,7 +1,9 @@
 package com.secquest.registro;
 
+import com.secquest.regras.Categoria;
 import java.time.LocalDate;
 import java.util.List;
+import java.util.Optional;
 import java.util.Set;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
@@ -9,8 +11,19 @@ import org.springframework.data.repository.query.Param;
 
 public interface RegistroRepository extends JpaRepository<Registro, Long> {
 
-    interface MinutosDaAtividade {
+    /** Totais de uma atividade, calculados no banco em uma consulta só. */
+    interface ResumoDaAtividade {
         Long getAtividadeId();
+
+        Long getMinutos();
+
+        Long getSessoes();
+
+        LocalDate getUltimaSessao();
+    }
+
+    interface MinutosDaCategoria {
+        Categoria getCategoria();
 
         Long getMinutos();
     }
@@ -26,12 +39,38 @@ public interface RegistroRepository extends JpaRepository<Registro, Long> {
     @Query("select distinct r.data from Registro r")
     Set<LocalDate> datasComRegistro();
 
+    @Query("select min(r.data) from Registro r")
+    LocalDate primeiraData();
+
+    @Query("select count(distinct r.data) from Registro r")
+    long contarDiasComRegistro();
+
     @Query("select coalesce(sum(r.minutos), 0) from Registro r")
     long somarMinutos();
 
-    @Query("select coalesce(sum(r.minutos), 0) from Registro r where r.atividade.id = :id")
-    long somarMinutosDaAtividade(@Param("id") Long atividadeId);
+    @Query("select coalesce(sum(r.minutos), 0) from Registro r where r.data between :inicio and :fim")
+    long somarMinutosEntre(@Param("inicio") LocalDate inicio, @Param("fim") LocalDate fim);
 
-    @Query("select r.atividade.id as atividadeId, sum(r.minutos) as minutos from Registro r group by r.atividade.id")
-    List<MinutosDaAtividade> somarMinutosPorAtividade();
+    @Query("""
+            select r.atividade.categoria as categoria, sum(r.minutos) as minutos
+            from Registro r group by r.atividade.categoria
+            """)
+    List<MinutosDaCategoria> somarMinutosPorCategoria();
+
+    @Query("""
+            select r.atividade.id as atividadeId, sum(r.minutos) as minutos, count(r) as sessoes,
+                   max(r.data) as ultimaSessao
+            from Registro r group by r.atividade.id
+            """)
+    List<ResumoDaAtividade> resumirPorAtividade();
+
+    @Query("""
+            select r.atividade.id as atividadeId, sum(r.minutos) as minutos, count(r) as sessoes,
+                   max(r.data) as ultimaSessao
+            from Registro r where r.atividade.id = :id group by r.atividade.id
+            """)
+    Optional<ResumoDaAtividade> resumirDaAtividade(@Param("id") Long atividadeId);
+
+    /** As 6 sessões mais recentes: data mais nova primeiro e, no mesmo dia, a lançada por último. */
+    List<Registro> findTop6ByAtividade_IdOrderByDataDescIdDesc(Long atividadeId);
 }

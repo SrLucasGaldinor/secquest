@@ -12,6 +12,9 @@ public interface DescansoRepository extends JpaRepository<Descanso, LocalDate> {
     @Query("select d.data from Descanso d")
     Set<LocalDate> datas();
 
+    @Query("select min(d.data) from Descanso d")
+    LocalDate primeiraData();
+
     @Query("select d.data from Descanso d where d.data between :inicio and :fim order by d.data")
     List<LocalDate> datasDoPeriodo(@Param("inicio") LocalDate inicio, @Param("fim") LocalDate fim);
 }

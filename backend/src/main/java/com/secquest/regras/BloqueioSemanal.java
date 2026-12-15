@@ -1,8 +1,6 @@
 package com.secquest.regras;
 
-import java.time.DayOfWeek;
 import java.time.LocalDate;
-import java.time.temporal.TemporalAdjusters;
 import java.util.Optional;
 import java.util.Set;
 
@@ -14,7 +12,7 @@ public final class BloqueioSemanal {
 
     /** Verdadeiro se ainda não há descanso na semana de hoje. */
     public static boolean disponivel(Set<LocalDate> descansos, LocalDate hoje) {
-        LocalDate segunda = hoje.with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY));
+        LocalDate segunda = Semana.segunda(hoje);
         LocalDate domingo = segunda.plusDays(6);
         return descansos.stream().noneMatch(d -> !d.isBefore(segunda) && !d.isAfter(domingo));
     }
