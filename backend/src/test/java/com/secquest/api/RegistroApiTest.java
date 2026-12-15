@@ -16,13 +16,16 @@ class RegistroApiTest extends ApiTest {
 
         registrar(estudo, 10, ",\"unidadesConcluidas\":2").andExpect(jsonPath("$.unidades").value(2));
         registrar(leitura, 10, ",\"paginaAtual\":100").andExpect(jsonPath("$.paginas").value(100));
-        registrar(projeto, 10, ",\"concluirAtividade\":true,\"nota\":\"  fim \"")
+        registrar(projeto, 10, ",\"nota\":\"  fim \"")
                 .andExpect(jsonPath("$.nota").value("fim"));
 
-        buscar("/api/atividades?concluida=true").andExpect(jsonPath("$.length()").value(3));
+        // A sessão de Projeto não conclui: só Estudo e Leitura concluíram.
+        buscar("/api/atividades?concluida=true").andExpect(jsonPath("$.length()").value(2));
         erro(registrar(estudo, 10, ""), 409);
         erro(registrar(leitura, 10, ""), 409);
-        erro(registrar(projeto, 10, ""), 409);
+        registrar(projeto, 10, "").andExpect(status().isCreated());
+        // O campo antigo deixou de existir: o servidor estrito recusa.
+        erro(registrar(projeto, 10, ",\"concluirAtividade\":true"), 400);
     }
 
     @Test
