@@ -10,8 +10,8 @@ public final class RegrasDeRegistro {
     public record Situacao(Categoria categoria, Integer total, int feito, boolean concluida) {
     }
 
-    /** Progresso informado na sessão. Cada categoria aceita somente o seu campo. */
-    public record Informado(Integer unidadesConcluidas, Integer paginaAtual, Boolean concluirAtividade) {
+    /** Progresso informado na sessão. Cada categoria aceita somente o seu campo; Projeto não informa nada. */
+    public record Informado(Integer unidadesConcluidas, Integer paginaAtual) {
     }
 
     /** Novo estado da atividade e o que a sessão somou. */
@@ -42,7 +42,6 @@ public final class RegrasDeRegistro {
 
     private static Resultado estudo(Situacao atividade, Informado informado) {
         recusar(informado.paginaAtual(), "A página atual vale somente para leitura.");
-        recusar(informado.concluirAtividade(), "Concluir pela caixa vale somente para projeto.");
 
         int restante = atividade.total() - atividade.feito();
         int unidades = informado.unidadesConcluidas() == null ? 0 : informado.unidadesConcluidas();
@@ -55,7 +54,6 @@ public final class RegrasDeRegistro {
 
     private static Resultado leitura(Situacao atividade, Informado informado) {
         recusar(informado.unidadesConcluidas(), "Unidades concluídas valem somente para estudo.");
-        recusar(informado.concluirAtividade(), "Concluir pela caixa vale somente para projeto.");
 
         int pagina = informado.paginaAtual() == null ? atividade.feito() : informado.paginaAtual();
         if (pagina < atividade.feito() || pagina > atividade.total()) {
@@ -69,8 +67,8 @@ public final class RegrasDeRegistro {
         recusar(informado.unidadesConcluidas(), "Unidades concluídas valem somente para estudo.");
         recusar(informado.paginaAtual(), "A página atual vale somente para leitura.");
 
-        boolean concluir = Boolean.TRUE.equals(informado.concluirAtividade());
-        return new Resultado(atividade.feito(), concluir, 0, 0);
+        // A sessão de Projeto nunca conclui: concluir e reabrir é uma ação própria (RegrasDeAtividade).
+        return new Resultado(atividade.feito(), false, 0, 0);
     }
 
     private static void recusar(Object campo, String mensagem) {

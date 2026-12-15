@@ -23,4 +23,9 @@ public interface AtividadeRepository extends JpaRepository<Atividade, Long> {
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("select a from Atividade a where a.id = :id")
     Optional<Atividade> buscarParaAtualizar(@Param("id") Long id);
+
+    /** Já existe atividade em andamento da categoria com este nome (sem diferenciar maiúsculas)? */
+    boolean existsByCategoriaAndConcluidaFalseAndNomeIgnoreCase(Categoria categoria, String nome);
+
+    boolean existsByCategoriaAndConcluidaFalseAndNomeIgnoreCaseAndIdNot(Categoria categoria, String nome, Long id);
 }

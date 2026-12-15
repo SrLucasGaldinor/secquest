@@ -66,9 +66,17 @@ public final class RegrasDeAtividade {
         return total;
     }
 
+    /** Concluir e reabrir à mão vale somente para Projeto: Estudo e Leitura concluem ao chegar no total. */
+    public static void validarConclusaoManual(Categoria categoria) {
+        if (categoria != Categoria.PROJETO) {
+            throw new DadoInvalidoException("Somente projeto pode ser concluído ou reaberto manualmente.");
+        }
+    }
+
+    /** Projeto exige o tempo estimado (maior que 0 e até 10000 horas). */
     private static Integer minutosEstimados(BigDecimal horas) {
         if (horas == null) {
-            return null;
+            throw new DadoInvalidoException("Informe o tempo estimado do projeto, em horas.");
         }
         if (horas.signum() <= 0 || horas.compareTo(MAXIMO_HORAS) > 0) {
             throw new DadoInvalidoException("A estimativa deve ser maior que 0 e no máximo 10000 horas.");

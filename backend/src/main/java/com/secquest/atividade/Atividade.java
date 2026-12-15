@@ -74,6 +74,11 @@ public class Atividade {
         marcarConclusao(feito == novoTotal, agora);
     }
 
+    /** Concluir ou reabrir à mão (só Projeto; a regra está em RegrasDeAtividade). */
+    public void definirConclusao(boolean concluida, Instant agora) {
+        marcarConclusao(concluida, agora);
+    }
+
     public void aplicarProgresso(int novoFeito, boolean concluiu, Instant agora) {
         this.feito = novoFeito;
         marcarConclusao(concluiu, agora);

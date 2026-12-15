@@ -23,8 +23,8 @@ public class AtividadeController {
             BigDecimal estimativaHoras) {
     }
 
-    /** Campo ausente não muda. */
-    public record EdicaoDeAtividade(String nome, Integer total) {
+    /** Campo ausente não muda. concluida vale só para Projeto. */
+    public record EdicaoDeAtividade(String nome, Integer total, Boolean concluida) {
     }
 
     private final AtividadeService service;
@@ -47,8 +47,13 @@ public class AtividadeController {
         return service.listar(categoria, concluida);
     }
 
+    @GetMapping("/{id}")
+    public DetalheDaAtividade detalhar(@PathVariable Long id) {
+        return service.detalhar(id);
+    }
+
     @PatchMapping("/{id}")
     public AtividadeResposta editar(@PathVariable Long id, @RequestBody EdicaoDeAtividade dados) {
-        return service.editar(id, dados.nome(), dados.total());
+        return service.editar(id, dados.nome(), dados.total(), dados.concluida());
     }
 }

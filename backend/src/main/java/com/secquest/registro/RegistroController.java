@@ -21,7 +21,7 @@ import org.springframework.web.bind.annotation.RestController;
 public class RegistroController {
 
     public record NovoRegistro(Long atividadeId, Integer minutos, String nota, Integer unidadesConcluidas,
-            Integer paginaAtual, Boolean concluirAtividade) {
+            Integer paginaAtual) {
     }
 
     public record EdicaoDeRegistro(Integer minutos, String nota) {
@@ -37,8 +37,7 @@ public class RegistroController {
     @ResponseStatus(HttpStatus.CREATED)
     public RegistroResposta registrar(@RequestBody NovoRegistro dados) {
         return service.registrar(dados.atividadeId(), dados.minutos(), dados.nota(),
-                new RegrasDeRegistro.Informado(dados.unidadesConcluidas(), dados.paginaAtual(),
-                        dados.concluirAtividade()));
+                new RegrasDeRegistro.Informado(dados.unidadesConcluidas(), dados.paginaAtual()));
     }
 
     @GetMapping
