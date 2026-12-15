@@ -15,7 +15,7 @@
 
 ## 1. Objetivo
 
-> O SecQuest é um app pessoal para acompanhar, de forma gamificada, os estudos de Segurança da Informação. Já é possível cadastrar atividades, registrar sessões de estudo (manualmente ou com cronômetro) e acompanhar XP, nível, ofensiva e bloqueio semanal pelo computador e pelo celular Android (PWA instalado, via Tailscale).
+> O SecQuest é um app pessoal para acompanhar, de forma gamificada, os estudos de Segurança da Informação. Já é possível cadastrar atividades, registrar sessões de estudo (manualmente ou com cronômetro) e acompanhar XP, nível, rank, ofensiva, semana e bloqueio semanal pelo computador e pelo celular Android (PWA instalado, via Tailscale).
 
 ---
 
@@ -26,6 +26,9 @@
 | 01    | Esqueleto do projeto (backend, banco, PWA) | Concluída | [01-esqueleto.md](docs/etapas/01-esqueleto.md)   |
 | 02    | Núcleo de monitoramento (regras, API, telas) | Concluída | [02-nucleo-monitoramento.md](docs/etapas/02-nucleo-monitoramento.md) |
 | 03    | Pacote único, HTTPS pelo Tailscale e PWA no Android | Concluída | [03-publicacao-android.md](docs/etapas/03-publicacao-android.md) |
+| 03B   | Fidelidade ao protótipo (telas e regras) | Concluída (conferência de ações que gravam dados pendente) | [03b-fidelidade.md](docs/etapas/03b-fidelidade.md) |
+
+O inventário de itens do protótipo e o status de cada um estão em [paridade-prototipo.md](docs/paridade-prototipo.md). A Etapa 04 traz missões do dia, circuitos, Loja e conquistas.
 
 ---
 
@@ -55,11 +58,12 @@ secquest/
 | Método e rota | O que faz |
 | ------------- | --------- |
 | `GET /api/saude` | Status do servidor e do banco |
-| `GET /api/resumo` | Data de hoje, XP, nível, título e ofensiva |
+| `GET /api/resumo` | Hoje, fim do dia, XP, nível, rank, ofensiva, semana, totais e minutos de hoje |
 | `GET /api/titulos` | Lista dos 20 títulos |
 | `POST /api/atividades` | Cria uma atividade |
-| `GET /api/atividades?categoria=&concluida=` | Lista atividades, com os minutos registrados |
-| `PATCH /api/atividades/{id}` | Edita nome e total |
+| `GET /api/atividades?categoria=&concluida=` | Lista atividades, com minutos, sessões e última sessão |
+| `GET /api/atividades/{id}` | Detalhe da atividade e as 6 últimas sessões |
+| `PATCH /api/atividades/{id}` | Edita nome, total e, em Projeto, concluída |
 | `POST /api/registros` | Registra uma sessão no dia de hoje |
 | `GET /api/registros?mes=AAAA-MM` ou `?dia=AAAA-MM-DD` | Registros, mais recentes primeiro |
 | `PATCH /api/registros/{id}` | Edita minutos e nota |
@@ -68,7 +72,7 @@ secquest/
 
 Não há rota para apagar.
 
-**Telas:** Hoje, Registrar, Histórico, Atividades e Herói.
+**Telas** (iguais ao protótipo): abas Missões, Logs e Perfil; telas internas Iniciar atividade, Cronômetro, Tempo manual e Concluídas; modal da atividade.
 
 ---
 
@@ -193,6 +197,15 @@ Restauração em um banco novo (criado antes com `CREATE DATABASE secquest_resta
 ```powershell
 & "C:\Program Files\PostgreSQL\18\bin\pg_restore.exe" -U secquest -h localhost -d secquest_restaurado --no-owner C:\Users\Test_\backups-secquest\secquest-AAAA-MM-DD.dump
 ```
+
+### 5.10 Atualizar o app instalado (PWA)
+
+Depois de gerar um pacote novo e reiniciar o `.jar`:
+
+1. Fechar o app instalado e abrir de novo. Pode ser preciso abrir duas vezes: a primeira baixa a versão nova, a segunda a mostra.
+2. Se ainda aparecer a tela antiga, usar **Forçar parada** nas informações do app e abrir de novo.
+
+**Defeito corrigido na 03B:** dentro de um `.jar` todo arquivo tem a data de 1980; o servidor respondia "não mudou" para o `sw.js` novo e o app instalado não atualizava. Agora a tela é revalidada pelo conteúdo (ETag, sem `Last-Modified`), com teste de regressão. Detalhes em [03b-fidelidade.md](docs/etapas/03b-fidelidade.md), seção 5.4.
 
 Detalhes e verificações em [03-publicacao-android.md](docs/etapas/03-publicacao-android.md).
 
