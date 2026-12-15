@@ -32,4 +32,11 @@ class XpTest {
         assertEquals(new Titulos.Rank(19, "Lenda"), Titulos.doNivel(20));
         assertEquals(new Titulos.Rank(19, "Lenda"), Titulos.doNivel(25));
     }
+
+    @Test
+    void umMinutoValeUmXpEOServidorInformaIssoATela() {
+        assertEquals(1, Xp.XP_POR_MINUTO);
+        assertEquals(0, Xp.deMinutos(0));
+        assertEquals(725, Xp.deMinutos(725));
+    }
 }

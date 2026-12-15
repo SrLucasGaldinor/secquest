@@ -45,7 +45,7 @@ class RegrasDeAtividadeTest {
 
     @Test
     void estimativaDeProjetoViraMinutos() {
-        assertNull(projeto(null).estimativaMinutos());
+        assertThrows(DadoInvalidoException.class, () -> projeto(null)); // projeto exige a estimativa
         assertEquals(90, projeto("1.5").estimativaMinutos());
         assertEquals(1, projeto("0.001").estimativaMinutos());
         assertThrows(DadoInvalidoException.class, () -> projeto("0"));
@@ -59,5 +59,12 @@ class RegrasDeAtividadeTest {
                 () -> RegrasDeAtividade.novoTotal(Categoria.ESTUDO, 4, 5));
         assertThrows(DadoInvalidoException.class,
                 () -> RegrasDeAtividade.novoTotal(Categoria.PROJETO, 4, 0));
+    }
+
+    @Test
+    void concluirEReabrirAMaoValeSoParaProjeto() {
+        RegrasDeAtividade.validarConclusaoManual(Categoria.PROJETO);
+        assertThrows(DadoInvalidoException.class, () -> RegrasDeAtividade.validarConclusaoManual(Categoria.ESTUDO));
+        assertThrows(DadoInvalidoException.class, () -> RegrasDeAtividade.validarConclusaoManual(Categoria.LEITURA));
     }
 }

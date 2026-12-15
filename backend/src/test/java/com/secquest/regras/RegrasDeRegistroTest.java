@@ -15,11 +15,11 @@ class RegrasDeRegistroTest {
     private static final Situacao PROJETO = new Situacao(Categoria.PROJETO, null, 0, false);
 
     private static Informado unidades(Integer n) {
-        return new Informado(n, null, null);
+        return new Informado(n, null);
     }
 
     private static Informado pagina(Integer n) {
-        return new Informado(null, n, null);
+        return new Informado(null, n);
     }
 
     @Test
@@ -64,11 +64,9 @@ class RegrasDeRegistroTest {
     }
 
     @Test
-    void projetoConcluiSoQuandoPedido() {
-        assertEquals(new Resultado(0, true, 0, 0),
-                RegrasDeRegistro.aplicar(PROJETO, new Informado(null, null, true)));
-        assertEquals(new Resultado(0, false, 0, 0),
-                RegrasDeRegistro.aplicar(PROJETO, new Informado(null, null, null)));
+    void sessaoDeProjetoNuncaConclui() {
+        // Concluir e reabrir um Projeto é uma ação própria (PATCH da atividade), não da sessão.
+        assertEquals(new Resultado(0, false, 0, 0), RegrasDeRegistro.aplicar(PROJETO, new Informado(null, null)));
     }
 
     @Test
