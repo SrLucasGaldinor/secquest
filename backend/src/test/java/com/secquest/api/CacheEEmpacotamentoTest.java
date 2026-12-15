@@ -49,6 +49,8 @@ class CacheEEmpacotamentoTest extends ApiTest {
                 .andExpect(content().contentTypeCompatibleWith(MediaType.TEXT_HTML))
                 .andExpect(content().string(org.hamcrest.Matchers.containsString("<div id=\"root\">")))
                 .andExpect(header().string("Cache-Control", "no-cache"));
+        buscar("/manifest.webmanifest").andExpect(status().isOk())
+                .andExpect(content().contentTypeCompatibleWith("application/manifest+json"));
         buscar("/sw.js").andExpect(status().isOk())
                 .andExpect(header().string("Cache-Control", "no-cache"));
     }

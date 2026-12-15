@@ -14,6 +14,7 @@ export default defineConfig({
     VitePWA({
       registerType: 'autoUpdate',
       manifest: {
+        id: '/',
         name: 'SecQuest',
         short_name: 'SecQuest',
         lang: 'pt-BR',
