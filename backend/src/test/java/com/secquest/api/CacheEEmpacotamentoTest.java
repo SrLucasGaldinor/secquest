@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assumptions.assumeTrue;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.forwardedUrl;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import org.junit.jupiter.api.Test;
@@ -53,5 +54,25 @@ class CacheEEmpacotamentoTest extends ApiTest {
                 .andExpect(content().contentTypeCompatibleWith("application/manifest+json"));
         buscar("/sw.js").andExpect(status().isOk())
                 .andExpect(header().string("Cache-Control", "no-cache"));
+    }
+
+    /**
+     * Regressão: no .jar todo arquivo tem a data de 1980. Sem ETag pelo conteúdo, o navegador receberia 304
+     * para um sw.js novo e nunca atualizaria o app instalado.
+     */
+    @Test
+    void arquivosDaTelaSaemComEtagDoConteudoESemLastModified() throws Exception {
+        assumeTrue(new ClassPathResource("static/index.html").exists(),
+                "tela não empacotada: rode com -Pempacotar");
+        for (String arquivo : new String[] {"/index.html", "/sw.js"}) {
+            var resposta = buscar(arquivo).andExpect(status().isOk())
+                    .andExpect(header().exists("ETag"))
+                    .andExpect(header().doesNotExist("Last-Modified"))
+                    .andReturn().getResponse();
+            String etag = resposta.getHeader("ETag");
+            mockMvc.perform(get(arquivo).header("If-None-Match", etag)).andExpect(status().isNotModified());
+            mockMvc.perform(get(arquivo).header("If-None-Match", "\"outro\"")).andExpect(status().isOk());
+        }
+        buscar("/api/resumo").andExpect(header().doesNotExist("ETag"));
     }
 }
