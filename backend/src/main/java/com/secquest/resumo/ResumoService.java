@@ -53,7 +53,7 @@ public class ResumoService {
                 .min(Comparator.naturalOrder())
                 .orElse(null);
 
-        return new ResumoResposta(hoje, fimDoDia, Xp.XP_POR_MINUTO, xp.xpTotal(), xp.nivel(), xp.xpNoNivel(),
+        return new ResumoResposta(hoje, fimDoDia, Xp.XP_POR_MINUTO, registros.somarMinutosEntre(hoje, hoje), xp.xpTotal(), xp.nivel(), xp.xpNoNivel(),
                 xp.xpDoNivel(), Titulos.doNivel(xp.nivel()),
                 new ResumoResposta.OfensivaResposta(ofensiva.atual(), ofensiva.melhor(),
                         ofensiva.registrouHoje(), ofensiva.descansoHoje(),

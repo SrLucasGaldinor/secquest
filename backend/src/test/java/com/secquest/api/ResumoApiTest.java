@@ -67,6 +67,7 @@ class ResumoApiTest extends ApiTest {
 
         buscar("/api/resumo")
                 .andExpect(jsonPath("$.xpPorMinuto").value(1))
+                .andExpect(jsonPath("$.minutosHoje").value(45))
                 .andExpect(jsonPath("$.xpTotal").value(205))
                 .andExpect(jsonPath("$.semana.dias.length()").value(7))
                 .andExpect(jsonPath("$.semana.dias[0].data").value("2026-12-14"))

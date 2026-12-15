@@ -10,7 +10,7 @@ import java.util.List;
  * Tudo que o cabeçalho, as Missões e o Perfil mostram. {@code fimDoDia} é o instante em que o dia do app
  * termina (meia-noite em São Paulo), para a contagem regressiva da ofensiva não depender do relógio do aparelho.
  */
-public record ResumoResposta(LocalDate hoje, Instant fimDoDia, int xpPorMinuto, long xpTotal, int nivel,
+public record ResumoResposta(LocalDate hoje, Instant fimDoDia, int xpPorMinuto, long minutosHoje, long xpTotal, int nivel,
         long xpNoNivel, long xpDoNivel, Titulos.Rank rank, OfensivaResposta ofensiva, SemanaResposta semana,
         TotaisResposta totais) {
 
