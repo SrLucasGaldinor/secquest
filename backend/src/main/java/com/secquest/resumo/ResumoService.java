@@ -1,5 +1,14 @@
 package com.secquest.resumo;
 
+import com.secquest.jogo.DiaGanhoRepository;
+import com.secquest.jogo.HistoricoService;
+import com.secquest.loja.LojaService;
+import com.secquest.regras.Catalogo;
+import com.secquest.regras.DiaPerfeito;
+import com.secquest.regras.Missoes;
+import com.secquest.regras.Sessao;
+import java.util.Arrays;
+import java.util.List;
 import com.secquest.descanso.DescansoRepository;
 import com.secquest.registro.RegistroRepository;
 import com.secquest.regras.BloqueioSemanal;
@@ -27,7 +36,15 @@ public class ResumoService {
     private final DescansoRepository descansos;
     private final Clock clock;
 
-    public ResumoService(RegistroRepository registros, DescansoRepository descansos, Clock clock) {
+    private final LojaService loja;
+    private final HistoricoService historico;
+    private final DiaGanhoRepository diasGanhos;
+
+    public ResumoService(RegistroRepository registros, DescansoRepository descansos, LojaService loja,
+            HistoricoService historico, DiaGanhoRepository diasGanhos, Clock clock) {
+        this.loja = loja;
+        this.historico = historico;
+        this.diasGanhos = diasGanhos;
         this.registros = registros;
         this.descansos = descansos;
         this.clock = clock;
@@ -43,7 +60,7 @@ public class ResumoService {
 
         // Somas e contagens são feitas no banco, não em memória.
         long minutosTotal = registros.somarMinutos();
-        Xp.Progresso xp = Xp.calcular(Xp.deMinutos(minutosTotal));
+        Xp.Progresso xp = Xp.calcular(Xp.deMinutos(minutosTotal) + registros.somarBonus());
         LocalDate segunda = Semana.segunda(hoje);
         long minutosDaSemana = registros.somarMinutosEntre(segunda, segunda.plusDays(6));
         Map<Categoria, Long> porCategoria = registros.somarMinutosPorCategoria().stream()
@@ -53,7 +70,7 @@ public class ResumoService {
                 .min(Comparator.naturalOrder())
                 .orElse(null);
 
-        return new ResumoResposta(hoje, fimDoDia, Xp.XP_POR_MINUTO, registros.somarMinutosEntre(hoje, hoje), xp.xpTotal(), xp.nivel(), xp.xpNoNivel(),
+        return new ResumoResposta(hoje, fimDoDia, registros.somarMinutosEntre(hoje, hoje), xp.xpTotal(), xp.nivel(), xp.xpNoNivel(),
                 xp.xpDoNivel(), Titulos.doNivel(xp.nivel()),
                 new ResumoResposta.OfensivaResposta(ofensiva.atual(), ofensiva.melhor(),
                         ofensiva.registrouHoje(), ofensiva.descansoHoje(),
@@ -65,6 +82,18 @@ public class ResumoService {
                         porCategoria.getOrDefault(Categoria.ESTUDO, 0L),
                         porCategoria.getOrDefault(Categoria.LEITURA, 0L),
                         porCategoria.getOrDefault(Categoria.PROJETO, 0L),
-                        registros.contarDiasComRegistro(), primeiroDia));
+                        registros.contarDiasComRegistro(), primeiroDia),
+                loja.saldo(), loja.equipado(), diasGanhos.count(), missoes(hoje));
+    }
+
+    private ResumoResposta.MissoesResposta missoes(LocalDate hoje) {
+        Missoes.DoDia sorteio = Missoes.doDia(hoje);
+        List<Sessao> doDia = historico.doDia(hoje);
+        List<ResumoResposta.Missao> itens = Arrays.stream(Categoria.values())
+                .map(c -> new ResumoResposta.Missao(c, sorteio.meta(c).tipo(), sorteio.meta(c).meta(),
+                        DiaPerfeito.atual(doDia, sorteio, c), DiaPerfeito.cumprida(doDia, sorteio, c)))
+                .toList();
+        return new ResumoResposta.MissoesResposta(hoje, sorteio.circuitos(), itens, diasGanhos.existsById(hoje),
+                Catalogo.CIRCUITOS_MINIMO, Catalogo.CIRCUITOS_MAXIMO);
     }
 }

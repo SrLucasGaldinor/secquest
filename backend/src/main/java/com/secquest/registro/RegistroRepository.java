@@ -1,5 +1,6 @@
 package com.secquest.registro;
 
+import com.secquest.regras.Sessao;
 import com.secquest.regras.Categoria;
 import java.time.LocalDate;
 import java.util.List;
@@ -27,6 +28,18 @@ public interface RegistroRepository extends JpaRepository<Registro, Long> {
 
         Long getMinutos();
     }
+
+    String SESSAO = "new com.secquest.regras.Sessao(r.data, r.atividade.categoria, r.minutos, r.paginas, r.bonusXp)";
+
+    /** Todo o histórico, no formato que as regras puras usam. */
+    @Query("select " + SESSAO + " from Registro r")
+    List<Sessao> sessoes();
+
+    @Query("select " + SESSAO + " from Registro r where r.data = :dia")
+    List<Sessao> sessoesDoDia(@Param("dia") LocalDate dia);
+
+    @Query("select coalesce(sum(r.bonusXp), 0) from Registro r")
+    long somarBonus();
 
     /** Registros do período, mais recentes primeiro. */
     @Query("""

@@ -43,6 +43,10 @@ public class Registro {
     @Column(name = "criado_em", nullable = false)
     private Instant criadoEm;
 
+    /** XP extra da Loja, gravado no registro e nunca recalculado. */
+    @Column(name = "bonus_xp", nullable = false)
+    private int bonusXp;
+
     protected Registro() {
     }
 
@@ -55,6 +59,10 @@ public class Registro {
         this.unidades = unidades;
         this.nota = nota;
         this.criadoEm = criadoEm;
+    }
+
+    public void receberBonus(int xp) {
+        this.bonusXp = xp;
     }
 
     public void mudarMinutos(int novosMinutos) {
@@ -79,6 +87,10 @@ public class Registro {
 
     public int getMinutos() {
         return minutos;
+    }
+
+    public int getBonusXp() {
+        return bonusXp;
     }
 
     public int getPaginas() {

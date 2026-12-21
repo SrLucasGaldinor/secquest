@@ -1,5 +1,7 @@
 package com.secquest.descanso;
 
+import com.secquest.conquista.ConquistaService;
+import com.secquest.jogo.TravaDoJogo;
 import com.secquest.registro.RegistroRepository;
 import com.secquest.regras.BloqueioSemanal;
 import com.secquest.regras.ConflitoRegraException;
@@ -19,7 +21,13 @@ public class DescansoService {
     private final RegistroRepository registros;
     private final Clock clock;
 
-    public DescansoService(DescansoRepository descansos, RegistroRepository registros, Clock clock) {
+    private final ConquistaService conquistas;
+    private final TravaDoJogo trava;
+
+    public DescansoService(DescansoRepository descansos, RegistroRepository registros,
+            ConquistaService conquistas, TravaDoJogo trava, Clock clock) {
+        this.conquistas = conquistas;
+        this.trava = trava;
         this.descansos = descansos;
         this.registros = registros;
         this.clock = clock;
@@ -28,6 +36,7 @@ public class DescansoService {
     /** Usa o bloqueio semanal no dia de hoje. */
     @Transactional
     public LocalDate usarBloqueio() {
+        trava.travar();
         LocalDate hoje = LocalDate.now(clock);
         Set<LocalDate> datasDeDescanso = descansos.datas();
         Ofensiva.Resultado ofensiva = Ofensiva.calcular(registros.datasComRegistro(), datasDeDescanso, hoje);
@@ -36,6 +45,7 @@ public class DescansoService {
             throw new ConflitoRegraException(motivo);
         });
         descansos.save(new Descanso(hoje, clock.instant()));
+        conquistas.sincronizar();
         return hoje;
     }
 

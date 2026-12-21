@@ -1,5 +1,7 @@
 package com.secquest.atividade;
 
+import com.secquest.conquista.ConquistaService;
+import com.secquest.jogo.TravaDoJogo;
 import com.secquest.registro.RegistroRepository;
 import com.secquest.registro.RegistroRepository.ResumoDaAtividade;
 import com.secquest.regras.Categoria;
@@ -27,7 +29,13 @@ public class AtividadeService {
     private final RegistroRepository registros;
     private final Clock clock;
 
-    public AtividadeService(AtividadeRepository atividades, RegistroRepository registros, Clock clock) {
+    private final ConquistaService conquistas;
+    private final TravaDoJogo trava;
+
+    public AtividadeService(AtividadeRepository atividades, RegistroRepository registros,
+            ConquistaService conquistas, TravaDoJogo trava, Clock clock) {
+        this.conquistas = conquistas;
+        this.trava = trava;
         this.atividades = atividades;
         this.registros = registros;
         this.clock = clock;
@@ -67,6 +75,7 @@ public class AtividadeService {
     /** Campo ausente não muda. concluida vale só para Projeto (concluir e reabrir pelo modal). */
     @Transactional
     public AtividadeResposta editar(Long id, String nome, Integer total, Boolean concluida) {
+        trava.travar();
         Atividade atividade = atividades.buscarParaAtualizar(id)
                 .orElseThrow(() -> new NaoEncontradoException("Atividade não encontrada."));
         if (nome != null) {
@@ -87,6 +96,8 @@ public class AtividadeService {
             }
             atividade.definirConclusao(concluida, clock.instant());
         }
+        // Concluir, reabrir ou mudar o total pode mudar uma métrica.
+        conquistas.sincronizar();
         return resposta(atividade, registros.resumirDaAtividade(id).orElse(null));
     }
 

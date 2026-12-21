@@ -1,5 +1,8 @@
 package com.secquest.resumo;
 
+import com.secquest.loja.LojaResposta;
+import com.secquest.regras.Categoria;
+import com.secquest.regras.Missoes;
 import com.secquest.regras.Semana;
 import com.secquest.regras.Titulos;
 import java.time.Instant;
@@ -10,9 +13,19 @@ import java.util.List;
  * Tudo que o cabeçalho, as Missões e o Perfil mostram. {@code fimDoDia} é o instante em que o dia do app
  * termina (meia-noite em São Paulo), para a contagem regressiva da ofensiva não depender do relógio do aparelho.
  */
-public record ResumoResposta(LocalDate hoje, Instant fimDoDia, int xpPorMinuto, long minutosHoje, long xpTotal, int nivel,
+public record ResumoResposta(LocalDate hoje, Instant fimDoDia, long minutosHoje, long xpTotal, int nivel,
         long xpNoNivel, long xpDoNivel, Titulos.Rank rank, OfensivaResposta ofensiva, SemanaResposta semana,
-        TotaisResposta totais) {
+        TotaisResposta totais, long circuitos, LojaResposta.BadgeEquipado badgeEquipado, long diasPerfeitos,
+        MissoesResposta missoes) {
+
+    /** tipo é MINUTOS ou PAGINAS. */
+    public record Missao(Categoria categoria, Missoes.Tipo tipo, int meta, int atual, boolean cumprida) {
+    }
+
+    /** circuitos é o bônus de hoje; diaPerfeito diz se ele já foi creditado. */
+    public record MissoesResposta(LocalDate data, int circuitos, List<Missao> itens, boolean diaPerfeito,
+            int circuitosMinimo, int circuitosMaximo) {
+    }
 
     public record OfensivaResposta(int atual, int melhor, boolean registrouHoje, boolean descansoHoje,
             boolean bloqueioDisponivel, boolean podeUsarBloqueio) {

@@ -28,4 +28,6 @@ public interface AtividadeRepository extends JpaRepository<Atividade, Long> {
     boolean existsByCategoriaAndConcluidaFalseAndNomeIgnoreCase(Categoria categoria, String nome);
 
     boolean existsByCategoriaAndConcluidaFalseAndNomeIgnoreCaseAndIdNot(Categoria categoria, String nome, Long id);
+
+    List<Atividade> findByConcluidaTrue();
 }

@@ -1,5 +1,6 @@
 package com.secquest.registro;
 
+import com.secquest.regras.Categoria;
 import com.secquest.regras.RegrasDeRegistro;
 import java.time.LocalDate;
 import java.time.YearMonth;
@@ -45,6 +46,12 @@ public class RegistroController {
             @RequestParam(required = false) @DateTimeFormat(pattern = "yyyy-MM") YearMonth mes,
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate dia) {
         return service.listar(mes, dia);
+    }
+
+    @GetMapping("/previa")
+    public PreviaResposta previa(@RequestParam Categoria categoria, @RequestParam Integer minutos,
+            @RequestParam(required = false) Integer paginas) {
+        return service.previa(categoria, minutos, paginas);
     }
 
     @PatchMapping("/{id}")
