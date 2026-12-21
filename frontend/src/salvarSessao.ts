@@ -4,6 +4,7 @@ import { buscarResumo } from './api/resumo'
 import type { Flash } from './contexto'
 import { fmtMin, progEff, unitOf, type Escolha } from './formato'
 import { RANKS } from './ranks'
+import { catPorApi } from './arte'
 
 /**
  * Salva uma sessão e monta o aviso verde. Quem calcula XP, nível, rank e ofensiva é o servidor:
@@ -16,7 +17,7 @@ export async function salvarSessao(
 ): Promise<Flash> {
   const antes = await buscarResumo()
   const ef = progEff(atividade, escolha)
-  await criarRegistro({
+  const registro = await criarRegistro({
     atividadeId: atividade.id,
     minutos,
     unidadesConcluidas: atividade.categoria === 'ESTUDO' && ef.delta > 0 ? ef.delta : undefined,
@@ -29,9 +30,14 @@ export async function salvarSessao(
   const concluiuAgora = atividade.categoria !== 'PROJETO' && !atividade.concluida && ef.finishNow
   const frases: string[] = []
   if (subiu) frases.push(`+${ganho} XP.`)
+  if (registro.bonusXp > 0) frases.push(`Bônus da Loja: +${registro.bonusXp} XP.`)
   if (depois.rank.indice > antes.rank.indice) {
     frases.push(`Novo rank: ${RANKS[Math.min(depois.rank.indice, RANKS.length - 1)].titulo}.`)
   }
+  for (const categoria of registro.missoesCumpridas) {
+    frases.push(`Missão cumprida: ${catPorApi(categoria).missao}.`)
+  }
+  if (registro.circuitosGanhos > 0) frases.push(`Dia perfeito: +${registro.circuitosGanhos} circuitos.`)
   if (concluiuAgora) {
     frases.unshift(`Concluída: ${atividade.nome}.`)
   } else if (atividade.categoria !== 'PROJETO' && ef.delta > 0) {
