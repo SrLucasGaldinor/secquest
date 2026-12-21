@@ -51,7 +51,7 @@ class ResumoApiTest extends ApiTest {
     }
 
     @Test
-    void semanaTotaisFimDoDiaEXpPorMinuto() throws Exception {
+    void semanaTotaisEFimDoDia() throws Exception {
         int estudo = criarEstudo(50);
         int leitura = criarLeitura(500);
         int projeto = criarProjeto();
@@ -66,7 +66,7 @@ class ResumoApiTest extends ApiTest {
         registrar(projeto, 15, "").andExpect(status().isCreated());
 
         buscar("/api/resumo")
-                .andExpect(jsonPath("$.xpPorMinuto").value(1))
+                .andExpect(jsonPath("$.xpPorMinuto").doesNotExist())
                 .andExpect(jsonPath("$.minutosHoje").value(45))
                 .andExpect(jsonPath("$.xpTotal").value(205))
                 .andExpect(jsonPath("$.semana.dias.length()").value(7))

@@ -42,6 +42,9 @@ abstract class ApiTest {
         try (var conexao = jdbc.getDataSource().getConnection()) {
             assertTrue(conexao.getMetaData().getURL().startsWith("jdbc:h2:mem:"));
         }
+        for (String tabela : new String[] {"compra_bonus", "badge_comprado", "conquista", "dia_perfeito"}) {
+            jdbc.update("DELETE FROM " + tabela);
+        }
         jdbc.update("DELETE FROM registro");
         jdbc.update("DELETE FROM atividade");
         jdbc.update("DELETE FROM descanso");
