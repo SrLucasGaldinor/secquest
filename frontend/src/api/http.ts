@@ -29,7 +29,7 @@ export async function requisitar<T>(
       body: dados === undefined ? undefined : JSON.stringify(dados),
       signal: AbortSignal.timeout(8000),
     })
-    corpo = await resposta.json()
+    corpo = resposta.status === 204 ? undefined : await resposta.json()
   } catch {
     throw new Error(metodo === 'GET' ? SEM_CONEXAO : SEM_CONFIRMACAO)
   }

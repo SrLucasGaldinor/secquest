@@ -3,7 +3,7 @@ type Props = {
   /** Altura da barra em px; o padrão do protótipo é 8. */
   altura?: 6 | 8 | 10 | 12
   /** Cor do preenchimento; sem valor usa a cor da categoria (classe cat-*) ou o verde. */
-  cor?: 'verde' | 'ambar'
+  cor?: 'verde' | 'ambar' | 'ouro' | 'azul'
   listras?: boolean
 }
 

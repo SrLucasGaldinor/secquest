@@ -1,12 +1,16 @@
 import { useCallback, useEffect, useMemo, useState, useSyncExternalStore } from 'react'
 import { listarAtividades } from './api/atividades'
+import { conquistasNovas } from './api/conquistas'
+import { AvisosDeConquista } from './componentes/AvisosDeConquista'
+import { Conquistas } from './telas/Conquistas'
+import { Loja } from './telas/Loja'
 import { buscarResumo } from './api/resumo'
 import { PopupAjuda } from './componentes/Ajuda'
 import { Abas, Cabecalho } from './componentes/Cabecalho'
 import { Carregando, Erro } from './componentes/Erro'
 import { ModalAtividade } from './componentes/ModalAtividade'
 import { guardarCronometro, lerCronometro, type Cronometro as TipoCronometro } from './componentes/cronometro'
-import { AppContexto, ESTADO_INICIAL, type Estado, type Rota } from './contexto'
+import { AppContexto, ESTADO_INICIAL, type Aba, type Estado, type Rota } from './contexto'
 import { Concluidas } from './telas/Concluidas'
 import { Cronometro } from './telas/Cronometro'
 import { Iniciar } from './telas/Iniciar'
@@ -17,7 +21,7 @@ import { Perfil } from './telas/Perfil'
 import { useDados } from './useDados'
 
 // Navegação com o "#" do endereço: recarregar e o botão voltar funcionam sem biblioteca.
-const ROTAS: Rota[] = ['missoes', 'logs', 'perfil', 'registrar', 'cronometro', 'manual', 'concluidas']
+const ROTAS: Rota[] = ['missoes', 'logs', 'perfil', 'registrar', 'cronometro', 'manual', 'concluidas', 'loja', 'conquistas']
 
 function assinar(avisar: () => void) {
   window.addEventListener('hashchange', avisar)
@@ -27,6 +31,7 @@ function assinar(avisar: () => void) {
 export default function App() {
   const endereco = useSyncExternalStore(assinar, () => window.location.hash)
   const resumoD = useDados(buscarResumo)
+  const novasD = useDados(conquistasNovas)
   const atividadesD = useDados(listarAtividades)
   const [estado, setEstado] = useState<Estado>(ESTADO_INICIAL)
   const [cronometro, setCronometro] = useState<TipoCronometro | null>(lerCronometro)
@@ -41,19 +46,23 @@ export default function App() {
   const mudar = useCallback((parte: Partial<Estado>) => setEstado((e) => ({ ...e, ...parte })), [])
   const recarregarResumo = resumoD.recarregar
   const recarregarAtividades = atividadesD.recarregar
+  const recarregarNovas = novasD.recarregar
+  // Toda operação que grava chama isto; é também quando pode surgir uma conquista.
   const recarregar = useCallback(() => {
     recarregarResumo()
     recarregarAtividades()
-  }, [recarregarResumo, recarregarAtividades])
+    recarregarNovas()
+  }, [recarregarResumo, recarregarAtividades, recarregarNovas])
   const ir = useCallback((rota: Rota) => {
     window.location.hash = rota
   }, [])
   const irParaAba = useCallback(
-    (rota: 'missoes' | 'logs' | 'perfil') => {
+    (rota: Aba) => {
       mudar({
         flash: null,
         confirmaBloqueio: false,
         ajuda: null,
+        lojaAviso: null,
         ...(rota === 'logs' ? { calOff: 0, selDia: null } : {}),
       })
       window.location.hash = rota
@@ -83,7 +92,7 @@ export default function App() {
     [estado, mudar, resumo, atividades, recarregar, ir, irParaAba, cronometro, mudarCronometro, agora],
   )
 
-  const aba = rota === 'missoes' || rota === 'logs' || rota === 'perfil' ? rota : null
+  const aba = rota === 'missoes' || rota === 'logs' || rota === 'perfil' || rota === 'loja' ? rota : null
   return (
     <div className="pagina">
       <div className="coluna">
@@ -100,11 +109,14 @@ export default function App() {
             {rota === 'cronometro' && <Cronometro />}
             {rota === 'manual' && <Manual />}
             {rota === 'concluidas' && <Concluidas />}
+            {rota === 'loja' && <Loja />}
+            {rota === 'conquistas' && <Conquistas />}
             {estado.detalheId !== null && <ModalAtividade id={estado.detalheId} />}
             <PopupAjuda />
           </AppContexto.Provider>
         )}
       </div>
+      <AvisosDeConquista novas={novasD.dados ?? []} />
     </div>
   )
 }

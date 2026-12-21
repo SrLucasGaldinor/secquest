@@ -14,13 +14,21 @@ export type Rota =
   | 'cronometro'
   | 'manual'
   | 'concluidas'
+  | 'loja'
+  | 'conquistas'
+
+export type Aba = 'missoes' | 'logs' | 'perfil' | 'loja'
+
+export type Ajuda = { titulo: string; paragrafos: string[] }
 
 /** Estado de tela. As regras (XP, nível, ofensiva...) ficam no servidor; aqui só o que a tela está fazendo. */
 export type Estado = {
   flash: Flash | null
   confirmaBloqueio: boolean
   confirmaDescarte: boolean
-  ajuda: string | null
+  ajuda: Ajuda | null
+  lojaAba: 'badges' | 'xp'
+  lojaAviso: { titulo: string; detalhe: string } | null
   cat: Cat
   atividadeId: number | null
   novoNome: string
@@ -38,6 +46,8 @@ export const ESTADO_INICIAL: Estado = {
   confirmaBloqueio: false,
   confirmaDescarte: false,
   ajuda: null,
+  lojaAba: 'badges',
+  lojaAviso: null,
   cat: 'estudo',
   atividadeId: null,
   novoNome: '',
@@ -60,7 +70,7 @@ export type Contexto = {
   /** Troca de tela sem mexer no resto do estado. */
   ir: (rota: Rota) => void
   /** Toque numa aba: também limpa o aviso, a confirmação do bloqueio e a ajuda. */
-  irParaAba: (rota: 'missoes' | 'logs' | 'perfil') => void
+  irParaAba: (rota: Aba) => void
   cronometro: Cronometro | null
   mudarCronometro: (c: Cronometro | null) => void
   /** Relógio do aparelho, atualizado a cada 30 s (só para a contagem regressiva). */

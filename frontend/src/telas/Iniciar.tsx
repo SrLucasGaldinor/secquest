@@ -1,3 +1,4 @@
+import { AJUDA_CATEGORIAS } from '../ajudas'
 import { useState } from 'react'
 import { criarAtividade } from '../api/atividades'
 import { CATS } from '../arte'
@@ -93,7 +94,7 @@ export function Iniciar() {
       <div className="titulo-tela">
         <span className="cifrao">$</span>
         <span>Iniciar atividade</span>
-        <BotaoAjuda chave="categorias" />
+        <BotaoAjuda ajuda={AJUDA_CATEGORIAS} />
       </div>
 
       <div className="grade-3 grade-3--10" role="group" aria-label="Categoria">

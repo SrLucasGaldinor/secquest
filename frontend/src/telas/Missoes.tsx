@@ -1,11 +1,14 @@
 import { useEffect, useState } from 'react'
 import { usarBloqueio } from '../api/descansos'
-import { chamaAcesa, chamaApagada, CATS } from '../arte'
+import { chamaAcesa, chamaApagada, CATS, catPorApi } from '../arte'
+import { ajudaDasMissoes } from '../ajudas'
+import { BotaoAjuda } from '../componentes/Ajuda'
+import { BadgeEquipado } from '../componentes/BadgeEquipado'
 import { Anel, BarraDeXp } from '../componentes/Heroi'
 import { dadosDoHeroi } from '../heroi'
 import { Barra } from '../componentes/Barra'
 import { Erro } from '../componentes/Erro'
-import { Cadeado, Check, Lua, Play } from '../componentes/Icones'
+import { Cadeado, Check, Chip, Lua, Play } from '../componentes/Icones'
 import { Ladrilho } from '../componentes/Ladrilho'
 import { useApp } from '../contexto'
 import { estadoDaOfensiva, fmtMin, passouDoEstimado, plural, porcentagem, textoDaContagem, textoDoProgresso } from '../formato'
@@ -98,6 +101,68 @@ function PainelDaOfensiva() {
   )
 }
 
+function MissoesDeHoje() {
+  const { mudar, resumo, ir } = useApp()
+  const m = resumo.missoes
+  const feitas = m.itens.filter((i) => i.cumprida).length
+
+  return (
+    <div className="painel col g12">
+      <div className="rotulo rotulo--linha">
+        <span>
+          <span className="marca-verde">//</span> missões de hoje
+        </span>
+        <span>{feitas}/3</span>
+      </div>
+      {m.itens.map((i) => {
+        const cat = catPorApi(i.categoria)
+        const paginas = i.tipo === 'PAGINAS'
+        return (
+          <button
+            key={i.categoria}
+            type="button"
+            className={`missao cat-${cat.id}`}
+            data-cumprida={i.cumprida}
+            onClick={() => {
+              mudar({ cat: cat.id, atividadeId: null, novoNome: '', novoTotal: '', flash: null })
+              ir('registrar')
+            }}
+          >
+            <Ladrilho categoria={i.categoria} tamanho={44} />
+            <div className="missao-meio">
+              <div className="col g2">
+                <div className="missao-titulo">{cat.missao}</div>
+                <div className="missao-linha">
+                  <div className="missao-meta">{paginas ? `${i.meta} páginas` : `por ${i.meta} minutos`}</div>
+                  <div className="missao-conta">
+                    {i.atual}/{i.meta}
+                    {paginas ? ' pgs' : ' min'}
+                  </div>
+                </div>
+              </div>
+              <Barra
+                pct={Math.min(100, Math.round((100 * i.atual) / i.meta))}
+                altura={6}
+                cor={i.cumprida ? 'verde' : undefined}
+              />
+            </div>
+            <div className="missao-marca">{i.cumprida && <Check />}</div>
+          </button>
+        )
+      })}
+      <div className="missao-bonus">
+        <Chip />
+        <span className={m.diaPerfeito ? 'missao-bonus-texto missao-bonus-texto--ok' : 'missao-bonus-texto'}>
+          {m.diaPerfeito
+            ? `[ OK ] +${m.circuitos} circuitos garantidos hoje`
+            : `Bônus do dia: +${m.circuitos} circuitos`}
+        </span>
+        <BotaoAjuda ajuda={ajudaDasMissoes(m.circuitos, m.circuitosMinimo, m.circuitosMaximo)} />
+      </div>
+    </div>
+  )
+}
+
 export function Missoes() {
   const { estado, mudar, resumo, atividades, ir } = useApp()
   const heroi = dadosDoHeroi(resumo)
@@ -114,7 +179,10 @@ export function Missoes() {
         <div className="col g10 heroi-meio">
           <div className="col g2">
             <div className="rotulo rotulo--leve">Rank atual</div>
-            <div className="rank-nome">{heroi.rank.titulo}</div>
+            <div className="rank-linha">
+              <div className="rank-nome">{heroi.rank.titulo}</div>
+              <BadgeEquipado largura={30} />
+            </div>
           </div>
           <BarraDeXp resumo={resumo} />
           <div className="col g2">
@@ -125,6 +193,8 @@ export function Missoes() {
       </div>
 
       <PainelDaOfensiva />
+
+      <MissoesDeHoje />
 
       <div className="painel col g14">
         <div className="rotulo rotulo--linha">

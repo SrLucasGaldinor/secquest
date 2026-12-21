@@ -7,6 +7,8 @@ import { Ladrilho } from '../componentes/Ladrilho'
 import { useApp } from '../contexto'
 import { fmtMin } from '../formato'
 import { useDados } from '../useDados'
+import { BadgeEquipado } from '../componentes/BadgeEquipado'
+import { CartaoDeConquistas } from '../componentes/CartaoDeConquistas'
 
 // Base da barra dos atributos: 1000 horas.
 const BASE_MIN = 1000 * 60
@@ -31,7 +33,10 @@ export function Perfil() {
         <Anel resumo={resumo} grande />
         <div className="col g2 alinha-centro">
           <div className="rotulo rotulo--leve">Rank atual</div>
-          <div className="rank-nome rank-nome--grande">{heroi.rank.titulo}</div>
+          <div className="rank-linha rank-linha--centro">
+            <div className="rank-nome rank-nome--grande">{heroi.rank.titulo}</div>
+            <BadgeEquipado largura={38} />
+          </div>
         </div>
         <div className="perfil-xp">
           <BarraDeXp resumo={resumo} />
@@ -73,7 +78,13 @@ export function Perfil() {
           <div className="numero-valor numero-valor--22">{melhor}</div>
           <div className="numero-rotulo">{melhor === 1 ? 'dia: maior ofensiva' : 'dias: maior ofensiva'}</div>
         </div>
+        <div className="painel numero">
+          <div className="numero-valor numero-valor--22">{resumo.diasPerfeitos}</div>
+          <div className="numero-rotulo">{resumo.diasPerfeitos === 1 ? 'dia perfeito' : 'dias perfeitos'}</div>
+        </div>
       </div>
+
+      <CartaoDeConquistas />
 
       <div className="servidor">{estados}</div>
     </div>

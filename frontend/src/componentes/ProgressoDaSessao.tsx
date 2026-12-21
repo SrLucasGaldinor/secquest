@@ -4,7 +4,7 @@ import { legendaDoProgresso, progEff } from '../formato'
 
 /** Quanto da atividade esta sessão avança. Estudo: salas ou aulas; Leitura: a página em que parou. */
 export function ProgressoDaSessao({ atividade }: { atividade: Atividade }) {
-  const { estado, mudar } = useApp()
+  const { estado, mudar, resumo } = useApp()
   if (atividade.categoria === 'PROJETO') return null
 
   const escolha = estado.prog && estado.prog.atividadeId === atividade.id ? estado.prog : null
@@ -19,6 +19,14 @@ export function ProgressoDaSessao({ atividade }: { atividade: Atividade }) {
       ? `${atividade.unidade === 'AULAS' ? 'Aulas' : 'Salas'} concluídas nesta sessão`
       : 'Parei na página'
   const legenda = legendaDoProgresso(atividade, eff)
+  // Quando a missão de leitura do dia é em páginas, mostra quanto falta já contando esta sessão.
+  const missao = resumo.missoes.itens.find((m) => m.categoria === 'LEITURA')
+  let dica = ''
+  if (atividade.categoria === 'LEITURA' && missao?.tipo === 'PAGINAS') {
+    const paginas = missao.atual + eff.delta
+    const situacao = paginas >= missao.meta ? 'cumprida' : `faltam ${missao.meta - paginas}`
+    dica = `> missão de hoje: ${paginas}/${missao.meta} pgs · ${situacao}`
+  }
 
   return (
     <div className="painel col g12">
@@ -62,6 +70,7 @@ export function ProgressoDaSessao({ atividade }: { atividade: Atividade }) {
         </div>
       )}
       <div className="legenda">{legenda}</div>
+      {dica && <div className="legenda legenda--leitura">{dica}</div>}
     </div>
   )
 }

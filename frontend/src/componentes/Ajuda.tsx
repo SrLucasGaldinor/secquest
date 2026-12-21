@@ -1,18 +1,17 @@
 import { useEffect, useRef } from 'react'
-import { AJUDAS } from '../ajudas'
-import { useApp } from '../contexto'
+import { useApp, type Ajuda } from '../contexto'
 import { Fechar } from './Icones'
 
 /** Botão (?) que abre o pop-up de ajuda. */
-export function BotaoAjuda({ chave }: { chave: string }) {
+export function BotaoAjuda({ ajuda, canto = false }: { ajuda: Ajuda; canto?: boolean }) {
   const { mudar } = useApp()
   return (
     <button
       type="button"
-      className="btn-ajuda"
+      className={canto ? 'btn-ajuda btn-ajuda--canto' : 'btn-ajuda'}
       aria-haspopup="dialog"
-      aria-label={`Ajuda: ${AJUDAS[chave].titulo}`}
-      onClick={() => mudar({ ajuda: chave })}
+      aria-label={`Ajuda: ${ajuda.titulo}`}
+      onClick={() => mudar({ ajuda })}
     >
       <span className="ajuda-ponto">?</span>
     </button>
@@ -23,7 +22,7 @@ export function BotaoAjuda({ chave }: { chave: string }) {
 export function PopupAjuda() {
   const { estado, mudar } = useApp()
   const ref = useRef<HTMLButtonElement>(null)
-  const ajuda = estado.ajuda ? AJUDAS[estado.ajuda] : null
+  const ajuda = estado.ajuda
 
   useEffect(() => {
     if (!ajuda) return

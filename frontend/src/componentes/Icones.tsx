@@ -59,3 +59,17 @@ export const Concluida = () => (
     <path d="M8 12.5l3 3 5-6" fill="none" stroke="#3ddc84" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
   </svg>
 )
+/** Ícone de chip: a moeda da Loja (circuitos). */
+export const Chip = ({ tamanho = 16 }: P) => (
+  <svg width={tamanho} height={tamanho} {...base}>
+    <rect x="7" y="7" width="10" height="10" rx="2" fill="none" stroke="currentColor" strokeWidth="1.8" />
+    <path d="M10 3v4M14 3v4M10 17v4M14 17v4M3 10h4M3 14h4M17 10h4M17 14h4" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
+  </svg>
+)
+
+export const CadeadoDoBonus = ({ aberto }: { aberto: boolean }) => (
+  <svg width="16" height="16" {...base} style={{ flex: 'none' }}>
+    <rect x="5" y="11" width="14" height="10" rx="2" fill="none" stroke="currentColor" strokeWidth="1.8" />
+    <path d={aberto ? 'M8 11V8a4 4 0 0 1 7.7-1.5' : 'M8 11V8a4 4 0 0 1 8 0v3'} fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
+  </svg>
+)
