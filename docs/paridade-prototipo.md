@@ -224,7 +224,7 @@ Itens inteiros que ainda não existem no app e que a Etapa 04 entrega, idêntico
 | A2  | Chama acesa e apagada (SVG).                                                                                                                                       | Entregues em `referencia\icones-ui\`.                                                                                              | 03B   |
 | A3  | Avatares dos níveis 1 a 10 (aprovados, fundo transparente).                                                                                                         | Em `referencia\avatares\`. O app tem o avatar 10 antigo (sem aura, 134.819 bytes); o avatar 10 com aura (158.911 bytes, de 15/12/2026) e o avatar 11 entram na Etapa 05. |                                                                                                         | 03B   |
 | A4  | Avatares dos níveis 11 a 20 (arte provisória do protótipo).                                                                                                         | Sem arquivo no computador. Até a arte final, os níveis 11 a 20 mostram o avatar 10 (antigo, sem aura); a pendência fica registrada. | 05    |
-| A5  | Ícones das conquistas, badges por raridade, chapéus e troféu.                                                                                                       | Existem só no protótipo. Serão exportados na Etapa 04.                                                                             | 04    |
+| A5  | Ícones das conquistas, badges por raridade, chapéus e troféu.                                                                                                       | Exportados na Etapa 04; conferência visual pendente (Em andamento). | 04    |
 | A6  | Ícones do app (PWA).                                                                                                                                                | Provisórios.                                                                                                                       | 05    |
 
 ---
@@ -276,4 +276,5 @@ A conferência do Galdino foi feita no celular (Brave), olhando as telas com os 
 
 **Contagem por status (itens da 03B):** ver o relatório da etapa e a tabela acima. Os itens Falta · 04 seguem para a Etapa 04.
 
-**Pendência para a Etapa 05:** os avatares 10 (com aura) e 11 (e o 12) existem em eferencia\avatares\ mas não foram copiados nesta etapa. O app usa o avatar 10 antigo (sem aura).
+**Pendência para a Etapa 05:** os avatares 10 (com aura) e 11 (e o 12) existem em 
+eferencia\avatares\ mas não foram copiados nesta etapa. O app usa o avatar 10 antigo (sem aura).
