@@ -1,0 +1,833 @@
+{
+ "gerado_de": "Main.dc.html (protótipo)",
+ "constantes": {
+  "CIRCUITS_MIN": 3,
+  "CIRCUITS_MAX": 10,
+  "MISSION": {
+   "minMin": 10,
+   "maxMin": 60,
+   "minPg": 5,
+   "maxPg": 15,
+   "stepMin": 5,
+   "minMean": 0.12,
+   "maxMean": 0.65,
+   "maxSpread": 0.7
+  },
+  "BOOST_WEEK_LIMIT": 3,
+  "BOOST_WEEK_LIMIT_HIGH": 5,
+  "BOOST_HIGH_STREAK": 90,
+  "WEEKLY_LOCKS": 1
+ },
+ "grupos_de_badges": [
+  {
+   "id": "chapeus",
+   "label": "chapéus"
+  },
+  {
+   "id": "comum",
+   "label": "comum"
+  },
+  {
+   "id": "raro",
+   "label": "raro"
+  },
+  {
+   "id": "epico",
+   "label": "épico"
+  },
+  {
+   "id": "lendario",
+   "label": "lendário"
+  }
+ ],
+ "badges": [
+  {
+   "id": "green",
+   "grupo": "chapeus",
+   "nome": "Green Hat",
+   "preco": 50
+  },
+  {
+   "id": "blue",
+   "grupo": "chapeus",
+   "nome": "Blue Hat",
+   "preco": 100
+  },
+  {
+   "id": "white",
+   "grupo": "chapeus",
+   "nome": "White Hat",
+   "preco": 150
+  },
+  {
+   "id": "gray",
+   "grupo": "chapeus",
+   "nome": "Gray Hat",
+   "preco": 200
+  },
+  {
+   "id": "red",
+   "grupo": "chapeus",
+   "nome": "Red Hat",
+   "preco": 300
+  },
+  {
+   "id": "purple",
+   "grupo": "chapeus",
+   "nome": "Purple Hat",
+   "preco": 400
+  },
+  {
+   "id": "black",
+   "grupo": "chapeus",
+   "nome": "Black Hat",
+   "preco": 600
+  },
+  {
+   "id": "cadeado",
+   "grupo": "comum",
+   "nome": "Cadeado",
+   "preco": 60
+  },
+  {
+   "id": "chave",
+   "grupo": "comum",
+   "nome": "Chave Mestra",
+   "preco": 80
+  },
+  {
+   "id": "terminal",
+   "grupo": "comum",
+   "nome": "Terminal",
+   "preco": 90
+  },
+  {
+   "id": "pendrive",
+   "grupo": "comum",
+   "nome": "Pendrive Suspeito",
+   "preco": 100
+  },
+  {
+   "id": "escudo",
+   "grupo": "comum",
+   "nome": "Escudo",
+   "preco": 110
+  },
+  {
+   "id": "bug",
+   "grupo": "comum",
+   "nome": "Bug",
+   "preco": 120
+  },
+  {
+   "id": "firewall",
+   "grupo": "comum",
+   "nome": "Firewall",
+   "preco": 140
+  },
+  {
+   "id": "digital",
+   "grupo": "comum",
+   "nome": "Impressão Digital",
+   "preco": 150
+  },
+  {
+   "id": "wifi",
+   "grupo": "raro",
+   "nome": "Antena Wi-Fi",
+   "preco": 170
+  },
+  {
+   "id": "placa",
+   "grupo": "raro",
+   "nome": "Placa de Circuito",
+   "preco": 190
+  },
+  {
+   "id": "servidor",
+   "grupo": "raro",
+   "nome": "Servidor",
+   "preco": 210
+  },
+  {
+   "id": "ctf",
+   "grupo": "raro",
+   "nome": "Bandeira CTF",
+   "preco": 230
+  },
+  {
+   "id": "honeypot",
+   "grupo": "raro",
+   "nome": "Honeypot",
+   "preco": 260
+  },
+  {
+   "id": "osint",
+   "grupo": "raro",
+   "nome": "Olho OSINT",
+   "preco": 290
+  },
+  {
+   "id": "radar",
+   "grupo": "raro",
+   "nome": "Radar",
+   "preco": 320
+  },
+  {
+   "id": "cripto",
+   "grupo": "raro",
+   "nome": "Moeda Criptográfica",
+   "preco": 350
+  },
+  {
+   "id": "cofre",
+   "grupo": "epico",
+   "nome": "Cofre",
+   "preco": 400
+  },
+  {
+   "id": "caveira",
+   "grupo": "epico",
+   "nome": "Caveira",
+   "preco": 450
+  },
+  {
+   "id": "troia",
+   "grupo": "epico",
+   "nome": "Cavalo de Troia",
+   "preco": 500
+  },
+  {
+   "id": "chuva",
+   "grupo": "epico",
+   "nome": "Chuva de Código",
+   "preco": 550
+  },
+  {
+   "id": "mascara",
+   "grupo": "epico",
+   "nome": "Máscara Digital",
+   "preco": 600
+  },
+  {
+   "id": "dragao",
+   "grupo": "lendario",
+   "nome": "Dragão Digital",
+   "preco": 750
+  },
+  {
+   "id": "root",
+   "grupo": "lendario",
+   "nome": "Prompt Root",
+   "preco": 850
+  },
+  {
+   "id": "bomba",
+   "grupo": "lendario",
+   "nome": "Bomba Lógica",
+   "preco": 1000
+  }
+ ],
+ "bonus_de_xp": [
+  {
+   "id": "x2-1",
+   "multiplicador": 2,
+   "horas": 1,
+   "preco": 12,
+   "ofensiva_minima": 15,
+   "nome": "MEGABIT - 1 Hora"
+  },
+  {
+   "id": "x2-2",
+   "multiplicador": 2,
+   "horas": 2,
+   "preco": 24,
+   "ofensiva_minima": 15,
+   "nome": "MEGABIT - 2 Horas"
+  },
+  {
+   "id": "x2-3",
+   "multiplicador": 2,
+   "horas": 3,
+   "preco": 36,
+   "ofensiva_minima": 15,
+   "nome": "MEGABIT - 3 Horas"
+  },
+  {
+   "id": "x3-1",
+   "multiplicador": 3,
+   "horas": 1,
+   "preco": 28,
+   "ofensiva_minima": 45,
+   "nome": "GIGABIT - 1 Hora"
+  },
+  {
+   "id": "x3-2",
+   "multiplicador": 3,
+   "horas": 2,
+   "preco": 56,
+   "ofensiva_minima": 45,
+   "nome": "GIGABIT - 2 Horas"
+  },
+  {
+   "id": "x3-3",
+   "multiplicador": 3,
+   "horas": 3,
+   "preco": 84,
+   "ofensiva_minima": 45,
+   "nome": "GIGABIT - 3 Horas"
+  }
+ ],
+ "conquistas": [
+  {
+   "id": "first",
+   "familia": "reg",
+   "dificuldade": "Fácil",
+   "metrica": "sessions",
+   "meta": 1,
+   "unidade": null,
+   "formato": null,
+   "nome": "Hello, World",
+   "descricao": "Registre sua primeira sessão."
+  },
+  {
+   "id": "multi",
+   "familia": "reg",
+   "dificuldade": "Fácil",
+   "metrica": "multi",
+   "meta": 1,
+   "unidade": null,
+   "formato": null,
+   "nome": "Multiclasse",
+   "descricao": "Registre Estudo, Leitura e Projeto no mesmo dia."
+  },
+  {
+   "id": "sessions25",
+   "familia": "reg",
+   "dificuldade": "Fácil",
+   "metrica": "sessions",
+   "meta": 25,
+   "unidade": "sessões",
+   "formato": null,
+   "nome": "Rotina de Logs",
+   "descricao": "Registre 25 sessões."
+  },
+  {
+   "id": "reboot",
+   "familia": "reg",
+   "dificuldade": "Fácil",
+   "metrica": "reboots",
+   "meta": 1,
+   "unidade": null,
+   "formato": null,
+   "nome": "Reboot",
+   "descricao": "Volte a registrar depois de 7 dias ou mais parado."
+  },
+  {
+   "id": "sessions100",
+   "familia": "reg",
+   "dificuldade": "Média",
+   "metrica": "sessions",
+   "meta": 100,
+   "unidade": "sessões",
+   "formato": null,
+   "nome": "Syslog",
+   "descricao": "Registre 100 sessões."
+  },
+  {
+   "id": "marathon",
+   "familia": "reg",
+   "dificuldade": "Média",
+   "metrica": "maxSess",
+   "meta": 120,
+   "unidade": null,
+   "formato": "min",
+   "nome": "Deep Work",
+   "descricao": "Fique 2 horas seguidas em uma única sessão."
+  },
+  {
+   "id": "dayMax",
+   "familia": "reg",
+   "dificuldade": "Difícil",
+   "metrica": "dayMax",
+   "meta": 360,
+   "unidade": null,
+   "formato": "min",
+   "nome": "Hackathon",
+   "descricao": "Some 6 horas no mesmo dia, em qualquer categoria."
+  },
+  {
+   "id": "overclock",
+   "familia": "reg",
+   "dificuldade": "Difícil",
+   "metrica": "maxSess",
+   "meta": 240,
+   "unidade": null,
+   "formato": "min",
+   "nome": "Overclock",
+   "descricao": "Fique 4 horas seguidas em uma única sessão."
+  },
+  {
+   "id": "sessions300",
+   "familia": "reg",
+   "dificuldade": "Difícil",
+   "metrica": "sessions",
+   "meta": 300,
+   "unidade": "sessões",
+   "formato": null,
+   "nome": "SIEM Humano",
+   "descricao": "Registre 300 sessões."
+  },
+  {
+   "id": "streak3",
+   "familia": "ofe",
+   "dificuldade": "Fácil",
+   "metrica": "best",
+   "meta": 3,
+   "unidade": "dias",
+   "formato": null,
+   "nome": "Handshake",
+   "descricao": "Alcance uma ofensiva de 3 dias."
+  },
+  {
+   "id": "streak7",
+   "familia": "ofe",
+   "dificuldade": "Fácil",
+   "metrica": "best",
+   "meta": 7,
+   "unidade": "dias",
+   "formato": null,
+   "nome": "Hábito Detectado",
+   "descricao": "Alcance uma ofensiva de 7 dias."
+  },
+  {
+   "id": "streak14",
+   "familia": "ofe",
+   "dificuldade": "Média",
+   "metrica": "best",
+   "meta": 14,
+   "unidade": "dias",
+   "formato": null,
+   "nome": "Cron Job",
+   "descricao": "Alcance uma ofensiva de 14 dias."
+  },
+  {
+   "id": "streak30",
+   "familia": "ofe",
+   "dificuldade": "Média",
+   "metrica": "best",
+   "meta": 30,
+   "unidade": "dias",
+   "formato": null,
+   "nome": "Persistência Avançada",
+   "descricao": "Alcance uma ofensiva de 30 dias."
+  },
+  {
+   "id": "streak60",
+   "familia": "ofe",
+   "dificuldade": "Difícil",
+   "metrica": "best",
+   "meta": 60,
+   "unidade": "dias",
+   "formato": null,
+   "nome": "Rootkit de Rotina",
+   "descricao": "Alcance uma ofensiva de 60 dias."
+  },
+  {
+   "id": "streak100",
+   "familia": "ofe",
+   "dificuldade": "Difícil",
+   "metrica": "best",
+   "meta": 100,
+   "unidade": "dias",
+   "formato": null,
+   "nome": "Zero Downtime",
+   "descricao": "Alcance uma ofensiva de 100 dias."
+  },
+  {
+   "id": "streak365",
+   "familia": "ofe",
+   "dificuldade": "Épica",
+   "metrica": "best",
+   "meta": 365,
+   "unidade": "dias",
+   "formato": null,
+   "nome": "Cinco Noves",
+   "descricao": "Alcance uma ofensiva de 365 dias."
+  },
+  {
+   "id": "study10",
+   "familia": "est",
+   "dificuldade": "Fácil",
+   "metrica": "estudoMin",
+   "meta": 600,
+   "unidade": null,
+   "formato": "min",
+   "nome": "Boot Sequence",
+   "descricao": "Acumule 10 horas de Estudo."
+  },
+  {
+   "id": "study50",
+   "familia": "est",
+   "dificuldade": "Média",
+   "metrica": "estudoMin",
+   "meta": 3000,
+   "unidade": null,
+   "formato": "min",
+   "nome": "Escalada de Privilégios",
+   "descricao": "Acumule 50 horas de Estudo."
+  },
+  {
+   "id": "study100",
+   "familia": "est",
+   "dificuldade": "Difícil",
+   "metrica": "estudoMin",
+   "meta": 6000,
+   "unidade": null,
+   "formato": "min",
+   "nome": "Acesso Root",
+   "descricao": "Acumule 100 horas de Estudo."
+  },
+  {
+   "id": "study300",
+   "familia": "est",
+   "dificuldade": "Épica",
+   "metrica": "estudoMin",
+   "meta": 18000,
+   "unidade": null,
+   "formato": "min",
+   "nome": "Domain Admin",
+   "descricao": "Acumule 300 horas de Estudo."
+  },
+  {
+   "id": "read10",
+   "familia": "lei",
+   "dificuldade": "Fácil",
+   "metrica": "leituraMin",
+   "meta": 600,
+   "unidade": null,
+   "formato": "min",
+   "nome": "Primeiras Páginas",
+   "descricao": "Acumule 10 horas de Leitura."
+  },
+  {
+   "id": "pages500",
+   "familia": "lei",
+   "dificuldade": "Média",
+   "metrica": "pages",
+   "meta": 500,
+   "unidade": "páginas",
+   "formato": null,
+   "nome": "Hex Dump",
+   "descricao": "Leia 500 páginas no total."
+  },
+  {
+   "id": "read50",
+   "familia": "lei",
+   "dificuldade": "Média",
+   "metrica": "leituraMin",
+   "meta": 3000,
+   "unidade": null,
+   "formato": "min",
+   "nome": "RTFM",
+   "descricao": "Acumule 50 horas de Leitura."
+  },
+  {
+   "id": "read150",
+   "familia": "lei",
+   "dificuldade": "Difícil",
+   "metrica": "leituraMin",
+   "meta": 9000,
+   "unidade": null,
+   "formato": "min",
+   "nome": "Man Pages",
+   "descricao": "Acumule 150 horas de Leitura."
+  },
+  {
+   "id": "proj10",
+   "familia": "prj",
+   "dificuldade": "Fácil",
+   "metrica": "projetoMin",
+   "meta": 600,
+   "unidade": null,
+   "formato": "min",
+   "nome": "Prova de Conceito",
+   "descricao": "Acumule 10 horas em Projetos."
+  },
+  {
+   "id": "proj50",
+   "familia": "prj",
+   "dificuldade": "Média",
+   "metrica": "projetoMin",
+   "meta": 3000,
+   "unidade": null,
+   "formato": "min",
+   "nome": "Em Produção",
+   "descricao": "Acumule 50 horas em Projetos."
+  },
+  {
+   "id": "proj150",
+   "familia": "prj",
+   "dificuldade": "Difícil",
+   "metrica": "projetoMin",
+   "meta": 9000,
+   "unidade": null,
+   "formato": "min",
+   "nome": "Mantenedor",
+   "descricao": "Acumule 150 horas em Projetos."
+  },
+  {
+   "id": "finEstudo",
+   "familia": "con",
+   "dificuldade": "Média",
+   "metrica": "finEstudo",
+   "meta": 1,
+   "unidade": null,
+   "formato": null,
+   "nome": "Missão Cumprida",
+   "descricao": "Conclua 1 trilha ou curso."
+  },
+  {
+   "id": "finLivro",
+   "familia": "con",
+   "dificuldade": "Média",
+   "metrica": "finLeitura",
+   "meta": 1,
+   "unidade": null,
+   "formato": null,
+   "nome": "Capa a Capa",
+   "descricao": "Conclua a leitura de 1 livro."
+  },
+  {
+   "id": "finProj1",
+   "familia": "con",
+   "dificuldade": "Média",
+   "metrica": "finProjeto",
+   "meta": 1,
+   "unidade": null,
+   "formato": null,
+   "nome": "Deploy Concluído",
+   "descricao": "Conclua 1 projeto."
+  },
+  {
+   "id": "finLivro5",
+   "familia": "con",
+   "dificuldade": "Difícil",
+   "metrica": "finLeitura",
+   "meta": 5,
+   "unidade": "livros",
+   "formato": null,
+   "nome": "Biblioteca Pessoal",
+   "descricao": "Conclua a leitura de 5 livros."
+  },
+  {
+   "id": "finProj5",
+   "familia": "con",
+   "dificuldade": "Difícil",
+   "metrica": "finProjeto",
+   "meta": 5,
+   "unidade": "projetos",
+   "formato": null,
+   "nome": "Portfólio Sólido",
+   "descricao": "Conclua 5 projetos."
+  },
+  {
+   "id": "killChain",
+   "familia": "con",
+   "dificuldade": "Difícil",
+   "metrica": "killChain",
+   "meta": 1,
+   "unidade": null,
+   "formato": null,
+   "nome": "Kill Chain Completa",
+   "descricao": "Conclua 1 curso, 1 livro e 1 projeto."
+  },
+  {
+   "id": "perfect1",
+   "familia": "mis",
+   "dificuldade": "Fácil",
+   "metrica": "perfect",
+   "meta": 1,
+   "unidade": null,
+   "formato": null,
+   "nome": "Dia Perfeito",
+   "descricao": "Conclua as 3 missões diárias no mesmo dia: Estudar, Ler e Projeto."
+  },
+  {
+   "id": "perfectRun2",
+   "familia": "mis",
+   "dificuldade": "Média",
+   "metrica": "perfectRun",
+   "meta": 2,
+   "unidade": "dias",
+   "formato": null,
+   "nome": "Dupla Autenticação",
+   "descricao": "Tenha 2 dias perfeitos seguidos."
+  },
+  {
+   "id": "perfect10",
+   "familia": "mis",
+   "dificuldade": "Difícil",
+   "metrica": "perfect",
+   "meta": 10,
+   "unidade": "dias",
+   "formato": null,
+   "nome": "Cobertura Total",
+   "descricao": "Tenha 10 dias perfeitos."
+  },
+  {
+   "id": "perfect50",
+   "familia": "mis",
+   "dificuldade": "Épica",
+   "metrica": "perfect",
+   "meta": 50,
+   "unidade": "dias",
+   "formato": null,
+   "nome": "Superfície Zero",
+   "descricao": "Tenha 50 dias perfeitos."
+  },
+  {
+   "id": "rest1",
+   "familia": "vol",
+   "dificuldade": "Fácil",
+   "metrica": "rest",
+   "meta": 1,
+   "unidade": null,
+   "formato": null,
+   "nome": "Modo Descanso",
+   "descricao": "Use o bloqueio semanal para marcar um dia de descanso."
+  },
+  {
+   "id": "rest10",
+   "familia": "vol",
+   "dificuldade": "Média",
+   "metrica": "rest",
+   "meta": 10,
+   "unidade": "vezes",
+   "formato": null,
+   "nome": "Manutenção Programada",
+   "descricao": "Use o bloqueio semanal 10 vezes."
+  },
+  {
+   "id": "total100",
+   "familia": "vol",
+   "dificuldade": "Média",
+   "metrica": "totalMin",
+   "meta": 6000,
+   "unidade": null,
+   "formato": "min",
+   "nome": "Horas de Voo",
+   "descricao": "Acumule 100 horas somando todas as categorias."
+  },
+  {
+   "id": "total500",
+   "familia": "vol",
+   "dificuldade": "Difícil",
+   "metrica": "totalMin",
+   "meta": 30000,
+   "unidade": null,
+   "formato": "min",
+   "nome": "Data Center",
+   "descricao": "Acumule 500 horas somando todas as categorias."
+  },
+  {
+   "id": "total1337",
+   "familia": "vol",
+   "dificuldade": "Épica",
+   "metrica": "totalMin",
+   "meta": 80220,
+   "unidade": null,
+   "formato": "min",
+   "nome": "1337",
+   "descricao": "Acumule 1.337 horas somando todas as categorias."
+  },
+  {
+   "id": "rank5",
+   "familia": "rnk",
+   "dificuldade": "Média",
+   "metrica": "level",
+   "meta": 5,
+   "unidade": null,
+   "formato": null,
+   "nome": "Promovido",
+   "descricao": "Alcance o nível 5 e vire Analista N2."
+  },
+  {
+   "id": "rank10",
+   "familia": "rnk",
+   "dificuldade": "Difícil",
+   "metrica": "level",
+   "meta": 10,
+   "unidade": null,
+   "formato": null,
+   "nome": "Meio da Escada",
+   "descricao": "Alcance o nível 10 e vire Bug Hunter."
+  },
+  {
+   "id": "rank15",
+   "familia": "rnk",
+   "dificuldade": "Épica",
+   "metrica": "level",
+   "meta": 15,
+   "unidade": null,
+   "formato": null,
+   "nome": "Entrou no Leet",
+   "descricao": "Alcance o nível 15 e vire Elite."
+  },
+  {
+   "id": "rank20",
+   "familia": "rnk",
+   "dificuldade": "Épica",
+   "metrica": "level",
+   "meta": 20,
+   "unidade": null,
+   "formato": null,
+   "nome": "Lenda Viva",
+   "descricao": "Alcance o nível 20 e vire Lenda."
+  },
+  {
+   "id": "hat1",
+   "familia": "loj",
+   "dificuldade": "Fácil",
+   "metrica": "hats",
+   "meta": 1,
+   "unidade": null,
+   "formato": null,
+   "nome": "Chapéu Novo",
+   "descricao": "Compre seu primeiro badge na loja."
+  },
+  {
+   "id": "wardrobe",
+   "familia": "loj",
+   "dificuldade": "Média",
+   "metrica": "hats",
+   "meta": 5,
+   "unidade": "badges",
+   "formato": null,
+   "nome": "Guarda-Roupa",
+   "descricao": "Tenha 5 badges."
+  },
+  {
+   "id": "hatBlack",
+   "familia": "loj",
+   "dificuldade": "Difícil",
+   "metrica": "black",
+   "meta": 1,
+   "unidade": null,
+   "formato": null,
+   "nome": "Black Hat",
+   "descricao": "Compre o Black Hat na loja."
+  },
+  {
+   "id": "collection",
+   "familia": "loj",
+   "dificuldade": "Épica",
+   "metrica": "hats",
+   "meta": 31,
+   "unidade": "badges",
+   "formato": null,
+   "nome": "Coleção Completa",
+   "descricao": "Tenha todos os badges da loja."
+  }
+ ]
+}
