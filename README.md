@@ -15,7 +15,7 @@
 
 ## 1. Objetivo
 
-> O SecQuest é um app pessoal para acompanhar, de forma gamificada, os estudos de Segurança da Informação. Já é possível cadastrar atividades, registrar sessões de estudo (manualmente ou com cronômetro) e acompanhar XP, nível, rank, ofensiva, semana e bloqueio semanal pelo computador e pelo celular Android (PWA instalado, via Tailscale).
+> O SecQuest é um app pessoal para acompanhar, de forma gamificada, os estudos de Segurança da Informação. Já é possível cadastrar atividades, registrar sessões de estudo (manualmente ou com cronômetro) e acompanhar XP, nível, rank, ofensiva, semana e bloqueio semanal, cumprir as missões do dia, ganhar circuitos, gastá-los na Loja (badges e bônus de XP) e desbloquear 50 conquistas, pelo computador e pelo celular Android (PWA instalado, via Tailscale).
 
 ---
 
@@ -27,8 +27,9 @@
 | 02    | Núcleo de monitoramento (regras, API, telas) | Concluída | [02-nucleo-monitoramento.md](docs/etapas/02-nucleo-monitoramento.md) |
 | 03    | Pacote único, HTTPS pelo Tailscale e PWA no Android | Concluída | [03-publicacao-android.md](docs/etapas/03-publicacao-android.md) |
 | 03B   | Fidelidade ao protótipo (telas e regras) | Concluída (conferência de ações que gravam dados pendente) | [03b-fidelidade.md](docs/etapas/03b-fidelidade.md) |
+| 04    | Missões do dia, circuitos, Loja e 50 conquistas | Concluída (dica da Leitura em páginas a conferir em 22/12/2026) | [04-missoes-loja-conquistas.md](docs/etapas/04-missoes-loja-conquistas.md) |
 
-O inventário de itens do protótipo e o status de cada um estão em [paridade-prototipo.md](docs/paridade-prototipo.md). A Etapa 04 traz missões do dia, circuitos, Loja e conquistas.
+O inventário de itens do protótipo e o status de cada um estão em [paridade-prototipo.md](docs/paridade-prototipo.md). A próxima é a Etapa 05 (arte final), depois a 06 (quiz e trilha).
 
 ---
 
@@ -58,21 +59,30 @@ secquest/
 | Método e rota | O que faz |
 | ------------- | --------- |
 | `GET /api/saude` | Status do servidor e do banco |
-| `GET /api/resumo` | Hoje, fim do dia, XP, nível, rank, ofensiva, semana, totais e minutos de hoje |
+| `GET /api/resumo` | Hoje, fim do dia, XP (com o bônus da Loja), nível, rank, ofensiva, semana, totais, minutos de hoje, circuitos, badge equipado, dias perfeitos e as 3 missões do dia |
 | `GET /api/titulos` | Lista dos 20 títulos |
 | `POST /api/atividades` | Cria uma atividade |
 | `GET /api/atividades?categoria=&concluida=` | Lista atividades, com minutos, sessões e última sessão |
 | `GET /api/atividades/{id}` | Detalhe da atividade e as 6 últimas sessões |
 | `PATCH /api/atividades/{id}` | Edita nome, total e, em Projeto, concluída |
-| `POST /api/registros` | Registra uma sessão no dia de hoje |
+| `POST /api/registros` | Registra uma sessão no dia de hoje; devolve também o bônus da Loja, as missões cumpridas e os circuitos ganhos |
+| `GET /api/registros/previa?categoria=&minutos=&paginas=` | XP, bônus e circuitos que a sessão daria, sem gravar |
 | `GET /api/registros?mes=AAAA-MM` ou `?dia=AAAA-MM-DD` | Registros, mais recentes primeiro |
 | `PATCH /api/registros/{id}` | Edita minutos e nota |
 | `POST /api/descansos` | Usa o bloqueio semanal hoje |
 | `GET /api/descansos?mes=AAAA-MM` | Dias de descanso do mês |
+| `GET /api/loja` | Saldo, ofensiva, compras da semana e limite, badges, bônus e fila |
+| `POST /api/loja/badges/{id}/comprar`, `/equipar`, `/remover` | Compra (e equipa), equipa ou remove um badge |
+| `POST /api/loja/bonus/{id}/comprar` | Compra um bônus de XP (Megabit ou Gigabit); entra na fila |
+| `GET /api/conquistas` | As 50 conquistas, desbloqueadas e bloqueadas, com progresso |
+| `GET /api/conquistas/novas` | Conquistas ainda não avisadas na tela |
+| `POST /api/conquistas/avisadas` | Marca conquistas como avisadas (204) |
 
 Não há rota para apagar.
 
-**Telas** (iguais ao protótipo): abas Missões, Logs e Perfil; telas internas Iniciar atividade, Cronômetro, Tempo manual e Concluídas; modal da atividade.
+**Telas** (iguais ao protótipo): abas Missões, Logs, Perfil e Loja; telas internas Iniciar atividade, Cronômetro, Tempo manual, Concluídas e Conquistas; modal da atividade.
+
+**Migrações:** `V1` a `V4` (Etapas 01 e 02) e `V5` a `V8` (Etapa 04: bônus de XP no registro, dias perfeitos, Loja e conquistas). Só acrescentam; nunca edite uma migração já aplicada.
 
 ---
 
@@ -162,7 +172,11 @@ Na raiz do projeto:
 .\scripts\gerar-pacote.ps1
 ```
 
-O script roda `npm ci`, lint, build e `mvnw -Pempacotar clean package`, e confere que o jar tem a tela e não tem `application-local.properties`. Para subir:
+O script roda `npm ci`, lint, build e `mvnw -Pempacotar clean package`, e confere que o jar tem a tela e não tem `application-local.properties`.
+
+> **Antes de subir o pacote da Etapa 04 no banco real, faça o backup (seção 5.9).** As migrações V5 a V8 rodam uma vez, na primeira subida, e o histórico já existente vira saldo de circuitos e conquistas (sem avisos).
+
+Para subir:
 
 ```powershell
 cd backend
