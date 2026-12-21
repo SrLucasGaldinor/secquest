@@ -3,7 +3,7 @@ package com.secquest.regras;
 /** XP e nível. 1 minuto registrado = 1 XP; o nível L exige 720 × (L − 1)² XP no total. */
 public final class Xp {
 
-    /** O servidor informa este valor à tela, que só multiplica (prévia do XP no cronômetro e no tempo manual). */
+    /** XP de tempo. O bônus da Loja é somado à parte (registro.bonus_xp). */
     public static final int XP_POR_MINUTO = 1;
 
     private static final long CURVA = 720;
