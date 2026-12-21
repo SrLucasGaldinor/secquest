@@ -6,6 +6,7 @@ import { Ladrilho } from '../componentes/Ladrilho'
 import { ProgressoDaSessao } from '../componentes/ProgressoDaSessao'
 import { useApp } from '../contexto'
 import { salvarSessao } from '../salvarSessao'
+import { usePrevia } from '../usePrevia'
 
 const ATALHOS: [number, string][] = [
   [15, '15 min'],
@@ -17,10 +18,11 @@ const ATALHOS: [number, string][] = [
 ]
 
 export function Manual() {
-  const { estado, mudar, resumo, atividades, recarregar, ir } = useApp()
+  const { estado, mudar, atividades, recarregar, ir } = useApp()
   const [erro, setErro] = useState('')
   const [salvando, setSalvando] = useState(false)
   const atividade = atividades.find((a) => a.id === estado.atividadeId)
+  const previa = usePrevia(atividade?.categoria ?? null, parseInt(estado.minutos, 10), 0, 300)
   if (!atividade) return null
   const cat = CATS.find((c) => c.api === atividade.categoria) ?? CATS[0]
   const minutos = parseInt(estado.minutos, 10)
@@ -112,8 +114,11 @@ export function Manual() {
 
       <div className="painel recompensa">
         <span className="rotulo">Recompensa</span>
-        <span className="recompensa-valor">+{valido ? minutos * resumo.xpPorMinuto : 0} XP</span>
+        <span className="recompensa-valor">+{valido ? (previa?.xp ?? minutos) : 0} XP</span>
       </div>
+      {previa && previa.bonus > 0 && (
+        <div className="legenda legenda--ciano">&gt; inclui +{previa.bonus} XP de bônus da Loja</div>
+      )}
 
       {erro && <Erro mensagem={erro} />}
       <button type="button" className="btn btn--primario" disabled={!valido || salvando} onClick={salvar}>

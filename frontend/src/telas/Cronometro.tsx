@@ -4,15 +4,16 @@ import { Carregando, Erro } from '../componentes/Erro'
 import { ProgressoDaSessao } from '../componentes/ProgressoDaSessao'
 import { guardarCronometro, segundosDecorridos } from '../componentes/cronometro'
 import { useApp } from '../contexto'
-import { fmtMin, relogio } from '../formato'
+import { fmtMin, progEff, relogio } from '../formato'
 import { salvarSessao } from '../salvarSessao'
+import { usePrevia } from '../usePrevia'
 import { Barra } from '../componentes/Barra'
 import { Ladrilho } from '../componentes/Ladrilho'
 
 const LIMITE_MINUTOS = 600
 
 export function Cronometro() {
-  const { estado, mudar, resumo, atividades, recarregar, ir, cronometro, mudarCronometro } = useApp()
+  const { estado, mudar, atividades, recarregar, ir, cronometro, mudarCronometro } = useApp()
   const [agora, setAgora] = useState(() => Date.now())
   const [erro, setErro] = useState('')
   const [salvando, setSalvando] = useState(false)
@@ -24,8 +25,13 @@ export function Cronometro() {
     return () => window.clearInterval(id)
   }, [rodando])
 
+  const atividade = atividades.find((a) => a.id === cronometro?.atividadeId)
+  const decorridos = cronometro ? Math.floor(segundosDecorridos(cronometro, agora) / 60) : 0
+  const escolhaDaPrevia = estado.prog && estado.prog.atividadeId === atividade?.id ? estado.prog : null
+  // As páginas contam para a missão de leitura, por isso entram na prévia dos circuitos.
+  const paginas = atividade?.categoria === 'LEITURA' ? progEff(atividade, escolhaDaPrevia).delta : 0
+  const previa = usePrevia(atividade?.categoria ?? null, Math.min(decorridos, LIMITE_MINUTOS), paginas)
   if (!cronometro) return <Carregando />
-  const atividade = atividades.find((a) => a.id === cronometro.atividadeId)
 
   function descartar() {
     guardarCronometro(null)
@@ -128,12 +134,15 @@ export function Cronometro() {
       <div className="painel col g12">
         <div className="rotulo--linha rotulo">
           <span>XP ao concluir</span>
-          <span className="xp-valor">+{minutos * resumo.xpPorMinuto} XP</span>
+          <span className="xp-valor">+{minutos < 1 ? 0 : (previa?.xp ?? minutos)} XP</span>
         </div>
         <Barra pct={Math.round((100 * (segundos % 60)) / 60)} altura={10} cor="verde" listras />
         <div className="legenda">
           {rodando ? '' : 'em pausa · '}próximo XP em {60 - (segundos % 60)} s
         </div>
+        {previa && previa.circuitos > 0 && (
+          <div className="legenda legenda--ciano">+{previa.circuitos} circuitos: fecha as 3 missões de hoje</div>
+        )}
       </div>
 
       <ProgressoDaSessao atividade={atividade} />

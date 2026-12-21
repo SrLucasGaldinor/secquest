@@ -12,7 +12,16 @@ export type Registro = {
   paginas: number
   unidades: number
   nota: string | null
+  bonusXp: number
+  /** Só vêm preenchidos na resposta do registro novo. */
+  missoesCumpridas: Categoria[]
+  circuitosGanhos: number
 }
+
+export type Previa = { xp: number; bonus: number; circuitos: number }
+
+export const buscarPrevia = (categoria: Categoria, minutos: number, paginas: number) =>
+  requisitar<Previa>(`/api/registros/previa?categoria=${categoria}&minutos=${minutos}&paginas=${paginas}`)
 
 export type NovoRegistro = {
   atividadeId: number
