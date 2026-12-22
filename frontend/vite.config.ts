@@ -30,7 +30,7 @@ export default defineConfig({
       workbox: {
         // Somente o shell do app é guardado. Não há runtimeCaching:
         // as chamadas /api vão sempre para a rede.
-        globPatterns: ['**/*.{js,css,html,png,woff2}'],
+        globPatterns: ['**/*.{js,css,html,png,webp,woff2}'],
         navigateFallbackDenylist: [/^\/api\//],
       },
     }),
