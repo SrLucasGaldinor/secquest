@@ -1,138 +1,175 @@
-// Gerado de referencia/conquistas-loja/manifesto-imagens.json: imagem de cada conquista e de cada badge.
-// As imagens são provisórias (a arte final é da Etapa 05).
-import imgChapeuBlackSvg from './loja/chapeu-black.svg'
-import imgChapeuBlueSvg from './loja/chapeu-blue.svg'
-import imgChapeuGraySvg from './loja/chapeu-gray.svg'
-import imgChapeuGreenPng from './loja/chapeu-green.png'
-import imgChapeuPurpleSvg from './loja/chapeu-purple.svg'
-import imgChapeuRedSvg from './loja/chapeu-red.svg'
-import imgChapeuWhiteSvg from './loja/chapeu-white.svg'
-import imgFamiliaConPng from './loja/familia-con.png'
-import imgFamiliaEstPng from './loja/familia-est.png'
-import imgFamiliaLeiPng from './loja/familia-lei.png'
-import imgFamiliaLojPng from './loja/familia-loj.png'
-import imgFamiliaMisPng from './loja/familia-mis.png'
-import imgFamiliaOfePng from './loja/familia-ofe.png'
-import imgFamiliaPrjPng from './loja/familia-prj.png'
-import imgFamiliaRegPng from './loja/familia-reg.png'
-import imgFamiliaRnkPng from './loja/familia-rnk.png'
-import imgFamiliaVolPng from './loja/familia-vol.png'
-import imgIconeFinEstudoSvg from './loja/icone-finEstudo.svg'
-import imgIconeFinLivroSvg from './loja/icone-finLivro.svg'
-import imgIconeFinProj1Svg from './loja/icone-finProj1.svg'
-import imgIconeFinProj5Svg from './loja/icone-finProj5.svg'
-import imgIconeFirstSvg from './loja/icone-first.svg'
-import imgIconeHat1Png from './loja/icone-hat1.png'
-import imgIconeHatBlackSvg from './loja/icone-hatBlack.svg'
-import imgIconeLevel10Svg from './loja/icone-level10.svg'
-import imgIconeLevel5Svg from './loja/icone-level5.svg'
-import imgIconeMarathonSvg from './loja/icone-marathon.svg'
-import imgIconePerfect1Svg from './loja/icone-perfect1.svg'
-import imgIconePerfect10Svg from './loja/icone-perfect10.svg'
-import imgIconeProj10Svg from './loja/icone-proj10.svg'
-import imgIconeProj50Svg from './loja/icone-proj50.svg'
-import imgIconeRead10Svg from './loja/icone-read10.svg'
-import imgIconeRead50Svg from './loja/icone-read50.svg'
-import imgIconeRest1Svg from './loja/icone-rest1.svg'
-import imgIconeSessions25Svg from './loja/icone-sessions25.svg'
-import imgIconeStreak100Svg from './loja/icone-streak100.svg'
-import imgIconeStreak30Svg from './loja/icone-streak30.svg'
-import imgIconeStreak7Svg from './loja/icone-streak7.svg'
-import imgIconeStudy10Svg from './loja/icone-study10.svg'
-import imgIconeStudy100Svg from './loja/icone-study100.svg'
-import imgIconeStudy50Svg from './loja/icone-study50.svg'
-import imgIconeTotal100Svg from './loja/icone-total100.svg'
+// Imagem de cada conquista (50) e de cada badge (31): arte final em WebP, aprovada pelo Galdino.
+// Origem, tamanhos e SHA-256 de cada arquivo: docs/arte/loja/manifesto-loja-final.json.
+// O troféu continua sendo o SVG do protótipo.
+
+import conquistaFirst from './loja/conquista-first.webp'
+import conquistaMulti from './loja/conquista-multi.webp'
+import conquistaSessions25 from './loja/conquista-sessions25.webp'
+import conquistaReboot from './loja/conquista-reboot.webp'
+import conquistaSessions100 from './loja/conquista-sessions100.webp'
+import conquistaMarathon from './loja/conquista-marathon.webp'
+import conquistaDayMax from './loja/conquista-dayMax.webp'
+import conquistaOverclock from './loja/conquista-overclock.webp'
+import conquistaSessions300 from './loja/conquista-sessions300.webp'
+import conquistaStreak3 from './loja/conquista-streak3.webp'
+import conquistaStreak7 from './loja/conquista-streak7.webp'
+import conquistaStreak14 from './loja/conquista-streak14.webp'
+import conquistaStreak30 from './loja/conquista-streak30.webp'
+import conquistaStreak60 from './loja/conquista-streak60.webp'
+import conquistaStreak100 from './loja/conquista-streak100.webp'
+import conquistaStreak365 from './loja/conquista-streak365.webp'
+import conquistaStudy10 from './loja/conquista-study10.webp'
+import conquistaStudy50 from './loja/conquista-study50.webp'
+import conquistaStudy100 from './loja/conquista-study100.webp'
+import conquistaStudy300 from './loja/conquista-study300.webp'
+import conquistaRead10 from './loja/conquista-read10.webp'
+import conquistaPages500 from './loja/conquista-pages500.webp'
+import conquistaRead50 from './loja/conquista-read50.webp'
+import conquistaRead150 from './loja/conquista-read150.webp'
+import conquistaProj10 from './loja/conquista-proj10.webp'
+import conquistaProj50 from './loja/conquista-proj50.webp'
+import conquistaProj150 from './loja/conquista-proj150.webp'
+import conquistaFinEstudo from './loja/conquista-finEstudo.webp'
+import conquistaFinLivro from './loja/conquista-finLivro.webp'
+import conquistaFinProj1 from './loja/conquista-finProj1.webp'
+import conquistaFinLivro5 from './loja/conquista-finLivro5.webp'
+import conquistaFinProj5 from './loja/conquista-finProj5.webp'
+import conquistaKillChain from './loja/conquista-killChain.webp'
+import conquistaPerfect1 from './loja/conquista-perfect1.webp'
+import conquistaPerfectRun2 from './loja/conquista-perfectRun2.webp'
+import conquistaPerfect10 from './loja/conquista-perfect10.webp'
+import conquistaPerfect50 from './loja/conquista-perfect50.webp'
+import conquistaRest1 from './loja/conquista-rest1.webp'
+import conquistaRest10 from './loja/conquista-rest10.webp'
+import conquistaTotal100 from './loja/conquista-total100.webp'
+import conquistaTotal500 from './loja/conquista-total500.webp'
+import conquistaTotal1337 from './loja/conquista-total1337.webp'
+import conquistaRank5 from './loja/conquista-rank5.webp'
+import conquistaRank10 from './loja/conquista-rank10.webp'
+import conquistaRank15 from './loja/conquista-rank15.webp'
+import conquistaRank20 from './loja/conquista-rank20.webp'
+import conquistaHat1 from './loja/conquista-hat1.webp'
+import conquistaWardrobe from './loja/conquista-wardrobe.webp'
+import conquistaHatBlack from './loja/conquista-hatBlack.webp'
+import conquistaCollection from './loja/conquista-collection.webp'
+import badgeGreen from './loja/badge-green.webp'
+import badgeBlue from './loja/badge-blue.webp'
+import badgeWhite from './loja/badge-white.webp'
+import badgeGray from './loja/badge-gray.webp'
+import badgeRed from './loja/badge-red.webp'
+import badgePurple from './loja/badge-purple.webp'
+import badgeBlack from './loja/badge-black.webp'
+import badgeCadeado from './loja/badge-cadeado.webp'
+import badgeChave from './loja/badge-chave.webp'
+import badgeTerminal from './loja/badge-terminal.webp'
+import badgePendrive from './loja/badge-pendrive.webp'
+import badgeEscudo from './loja/badge-escudo.webp'
+import badgeBug from './loja/badge-bug.webp'
+import badgeFirewall from './loja/badge-firewall.webp'
+import badgeDigital from './loja/badge-digital.webp'
+import badgeWifi from './loja/badge-wifi.webp'
+import badgePlaca from './loja/badge-placa.webp'
+import badgeServidor from './loja/badge-servidor.webp'
+import badgeCtf from './loja/badge-ctf.webp'
+import badgeHoneypot from './loja/badge-honeypot.webp'
+import badgeOsint from './loja/badge-osint.webp'
+import badgeRadar from './loja/badge-radar.webp'
+import badgeCripto from './loja/badge-cripto.webp'
+import badgeCofre from './loja/badge-cofre.webp'
+import badgeCaveira from './loja/badge-caveira.webp'
+import badgeTroia from './loja/badge-troia.webp'
+import badgeChuva from './loja/badge-chuva.webp'
+import badgeMascara from './loja/badge-mascara.webp'
+import badgeDragao from './loja/badge-dragao.webp'
+import badgeRoot from './loja/badge-root.webp'
+import badgeBomba from './loja/badge-bomba.webp'
 import imgIconeTrophySvg from './loja/icone-trophy.svg'
-import imgRaridadeComumPng from './loja/raridade-comum.png'
-import imgRaridadeEpicoPng from './loja/raridade-epico.png'
-import imgRaridadeLendarioPng from './loja/raridade-lendario.png'
-import imgRaridadeRaroPng from './loja/raridade-raro.png'
 
 export const TROFEU = imgIconeTrophySvg
 
 export const IMAGEM_DA_CONQUISTA: Record<string, string> = {
-  first: imgIconeFirstSvg,
-  multi: imgFamiliaRegPng,
-  sessions25: imgIconeSessions25Svg,
-  reboot: imgFamiliaRegPng,
-  sessions100: imgFamiliaRegPng,
-  marathon: imgIconeMarathonSvg,
-  dayMax: imgFamiliaRegPng,
-  overclock: imgFamiliaRegPng,
-  sessions300: imgFamiliaRegPng,
-  streak3: imgFamiliaOfePng,
-  streak7: imgIconeStreak7Svg,
-  streak14: imgFamiliaOfePng,
-  streak30: imgIconeStreak30Svg,
-  streak60: imgFamiliaOfePng,
-  streak100: imgIconeStreak100Svg,
-  streak365: imgFamiliaOfePng,
-  study10: imgIconeStudy10Svg,
-  study50: imgIconeStudy50Svg,
-  study100: imgIconeStudy100Svg,
-  study300: imgFamiliaEstPng,
-  read10: imgIconeRead10Svg,
-  pages500: imgFamiliaLeiPng,
-  read50: imgIconeRead50Svg,
-  read150: imgFamiliaLeiPng,
-  proj10: imgIconeProj10Svg,
-  proj50: imgIconeProj50Svg,
-  proj150: imgFamiliaPrjPng,
-  finEstudo: imgIconeFinEstudoSvg,
-  finLivro: imgIconeFinLivroSvg,
-  finProj1: imgIconeFinProj1Svg,
-  finLivro5: imgFamiliaConPng,
-  finProj5: imgIconeFinProj5Svg,
-  killChain: imgFamiliaConPng,
-  perfect1: imgIconePerfect1Svg,
-  perfectRun2: imgFamiliaMisPng,
-  perfect10: imgIconePerfect10Svg,
-  perfect50: imgFamiliaMisPng,
-  rest1: imgIconeRest1Svg,
-  rest10: imgFamiliaVolPng,
-  total100: imgIconeTotal100Svg,
-  total500: imgFamiliaVolPng,
-  total1337: imgFamiliaVolPng,
-  rank5: imgIconeLevel5Svg,
-  rank10: imgFamiliaRnkPng,
-  rank15: imgFamiliaRnkPng,
-  rank20: imgIconeLevel10Svg,
-  hat1: imgIconeHat1Png,
-  wardrobe: imgFamiliaLojPng,
-  hatBlack: imgIconeHatBlackSvg,
-  collection: imgIconeTrophySvg,
+  first: conquistaFirst,
+  multi: conquistaMulti,
+  sessions25: conquistaSessions25,
+  reboot: conquistaReboot,
+  sessions100: conquistaSessions100,
+  marathon: conquistaMarathon,
+  dayMax: conquistaDayMax,
+  overclock: conquistaOverclock,
+  sessions300: conquistaSessions300,
+  streak3: conquistaStreak3,
+  streak7: conquistaStreak7,
+  streak14: conquistaStreak14,
+  streak30: conquistaStreak30,
+  streak60: conquistaStreak60,
+  streak100: conquistaStreak100,
+  streak365: conquistaStreak365,
+  study10: conquistaStudy10,
+  study50: conquistaStudy50,
+  study100: conquistaStudy100,
+  study300: conquistaStudy300,
+  read10: conquistaRead10,
+  pages500: conquistaPages500,
+  read50: conquistaRead50,
+  read150: conquistaRead150,
+  proj10: conquistaProj10,
+  proj50: conquistaProj50,
+  proj150: conquistaProj150,
+  finEstudo: conquistaFinEstudo,
+  finLivro: conquistaFinLivro,
+  finProj1: conquistaFinProj1,
+  finLivro5: conquistaFinLivro5,
+  finProj5: conquistaFinProj5,
+  killChain: conquistaKillChain,
+  perfect1: conquistaPerfect1,
+  perfectRun2: conquistaPerfectRun2,
+  perfect10: conquistaPerfect10,
+  perfect50: conquistaPerfect50,
+  rest1: conquistaRest1,
+  rest10: conquistaRest10,
+  total100: conquistaTotal100,
+  total500: conquistaTotal500,
+  total1337: conquistaTotal1337,
+  rank5: conquistaRank5,
+  rank10: conquistaRank10,
+  rank15: conquistaRank15,
+  rank20: conquistaRank20,
+  hat1: conquistaHat1,
+  wardrobe: conquistaWardrobe,
+  hatBlack: conquistaHatBlack,
+  collection: conquistaCollection,
 }
 
 export const IMAGEM_DO_BADGE: Record<string, string> = {
-  green: imgChapeuGreenPng,
-  blue: imgChapeuBlueSvg,
-  white: imgChapeuWhiteSvg,
-  gray: imgChapeuGraySvg,
-  red: imgChapeuRedSvg,
-  purple: imgChapeuPurpleSvg,
-  black: imgChapeuBlackSvg,
-  cadeado: imgRaridadeComumPng,
-  chave: imgRaridadeComumPng,
-  terminal: imgRaridadeComumPng,
-  pendrive: imgRaridadeComumPng,
-  escudo: imgRaridadeComumPng,
-  bug: imgRaridadeComumPng,
-  firewall: imgRaridadeComumPng,
-  digital: imgRaridadeComumPng,
-  wifi: imgRaridadeRaroPng,
-  placa: imgRaridadeRaroPng,
-  servidor: imgRaridadeRaroPng,
-  ctf: imgRaridadeRaroPng,
-  honeypot: imgRaridadeRaroPng,
-  osint: imgRaridadeRaroPng,
-  radar: imgRaridadeRaroPng,
-  cripto: imgRaridadeRaroPng,
-  cofre: imgRaridadeEpicoPng,
-  caveira: imgRaridadeEpicoPng,
-  troia: imgRaridadeEpicoPng,
-  chuva: imgRaridadeEpicoPng,
-  mascara: imgRaridadeEpicoPng,
-  dragao: imgRaridadeLendarioPng,
-  root: imgRaridadeLendarioPng,
-  bomba: imgRaridadeLendarioPng,
+  green: badgeGreen,
+  blue: badgeBlue,
+  white: badgeWhite,
+  gray: badgeGray,
+  red: badgeRed,
+  purple: badgePurple,
+  black: badgeBlack,
+  cadeado: badgeCadeado,
+  chave: badgeChave,
+  terminal: badgeTerminal,
+  pendrive: badgePendrive,
+  escudo: badgeEscudo,
+  bug: badgeBug,
+  firewall: badgeFirewall,
+  digital: badgeDigital,
+  wifi: badgeWifi,
+  placa: badgePlaca,
+  servidor: badgeServidor,
+  ctf: badgeCtf,
+  honeypot: badgeHoneypot,
+  osint: badgeOsint,
+  radar: badgeRadar,
+  cripto: badgeCripto,
+  cofre: badgeCofre,
+  caveira: badgeCaveira,
+  troia: badgeTroia,
+  chuva: badgeChuva,
+  mascara: badgeMascara,
+  dragao: badgeDragao,
+  root: badgeRoot,
+  bomba: badgeBomba,
 }
