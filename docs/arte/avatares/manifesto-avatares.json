@@ -189,7 +189,7 @@
    "rank": "Exploit Dev",
    "cor": "#c084fc",
    "png_mestre": "png/avatar-13.png",
-   "sha256_png": "ed9564b8c8cb1df078ee882702d2b40e8601aad8eb31eb433051e2690c18761a",
+   "sha256_png": "cd1c407e0b583c206d30c0c8eda45d0cf157c97f60bcf82fbb9049d3ae205286",
    "webp": "webp/avatar-13.webp",
    "webp_bytes": 33516,
    "sha256_webp": "8138787f91efd7a88c95215347cbb9a1fd7982ec17c05d41e669c53bee3ed1c7",
@@ -272,7 +272,7 @@
    "diff_max_webp": 78,
    "aura": true,
    "provisorio": true,
-   "origem": "Chars/avatar-18-aura.png: recorte do fundo + enquadramento provisório (escala 1,08; deslocamento x=6, y=21), no mesmo padrão dos níveis 19 e 20; SEM aprovação final do Galdino"
+   "origem": "Arte bruta com aura de 2048 px (SHA-256 ec0cd01c..., hoje em referencia/avatares/avatar-18.png, antes Chars/avatar-18-aura.png): recorte do fundo + enquadramento provisório (escala 1,08; deslocamento x=6, y=21), no mesmo padrão dos níveis 19 e 20; SEM aprovação final do Galdino"
   },
   {
    "nivel": 19,
