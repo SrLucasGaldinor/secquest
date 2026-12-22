@@ -271,8 +271,8 @@
    "diff_media_webp": 2.18,
    "diff_max_webp": 78,
    "aura": true,
-   "provisorio": true,
-   "origem": "Arte bruta com aura de 2048 px (SHA-256 ec0cd01c..., hoje em referencia/avatares/avatar-18.png, antes Chars/avatar-18-aura.png): recorte do fundo + enquadramento provisório (escala 1,08; deslocamento x=6, y=21), no mesmo padrão dos níveis 19 e 20; SEM aprovação final do Galdino"
+   "provisorio": false,
+   "origem": "Arte bruta definitiva com aura de 2048 px (SHA-256 ec0cd01c..., cópia em brutos/avatar-18-aura-2048.png; antes Chars/avatar-18-aura.png): recorte do fundo + enquadramento escala 1,08 e deslocamento x=6, y=21, no mesmo padrão dos níveis 19 e 20 (script gerar-avatar-18.py)"
   },
   {
    "nivel": 19,
