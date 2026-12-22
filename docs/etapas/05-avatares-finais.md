@@ -10,7 +10,7 @@
 | **Data de Execução**  | 21 e 22 de Dezembro de 2026                                   |
 | **Responsável**       | Galdino                                                       |
 | **Ambiente**          | Windows 11, JDK 21, Node.js 24, PostgreSQL 18 (cluster temporário), Python com Pillow |
-| **Status**            | Concluído no código e na verificação automática; a conferência visual do Galdino no app real (PC e celular) está pendente (ver seção 6) |
+| **Status**            | Concluído. O Galdino aprovou os 20 avatares na página de conferência; a conferência no app real (PC e celular) ainda não foi registrada (ver seção 6) |
 
 ---
 
@@ -90,7 +90,7 @@ O script converte `png/avatar-NN.png` (400×400 RGBA) em `webp/avatar-NN.webp` (
 | - | ------- |
 | 1 | **A arte final aprovada e centralizada em 21/12/2026 vale**, mesmo sendo mais nova que o protótipo. Registrado como Z14 na matriz (o arquivo é WebP; o desenho e o CSS são os do protótipo). |
 | 2 | **Os níveis 10 a 20 têm aura.** |
-| 3 | **O nível 18 (Mr. Robot) é definitivo.** Ele entrou como provisório; o Galdino aprovou a arte e o manifesto passou a `provisorio=false` (o script antigo foi substituído por `gerar-avatar-18.py`). O enquadramento continua na conferência visual do Galdino, como o dos outros níveis. |
+| 3 | **O nível 18 (Mr. Robot) é definitivo.** Ele entrou como provisório; o Galdino aprovou a arte e o manifesto passou a `provisorio=false` (o script antigo foi substituído por `gerar-avatar-18.py`). O Galdino conferiu o enquadramento do 18, como o dos outros níveis, e aprovou. |
 | 4 | **Só WebP no Git.** Os PNG mestres ficam em `referencia\avatares\png\`. O manifesto, os scripts e a prévia vão para `docs/arte/avatares/`, e isso permite refazer os arquivos. |
 | 5 | **Nomes `avatar-NN.webp` (01 a 20)**, e só os 10 `avatar-NN.png` antigos de avatar foram apagados. `Math.min(indice, AVATARES.length - 1)` **fica**: se o servidor um dia devolver um rank além do 20º, a tela mostra o último avatar em vez de acessar posição inexistente e quebrar. |
 | 6 | **Nenhum CSS muda e nenhum enquadramento é ajustado sem o Galdino.** Se um avatar parecer mal enquadrado, mostro qual e em que tamanho e pergunto. |
@@ -102,7 +102,8 @@ O script converte `png/avatar-NN.png` (400×400 RGBA) em `webp/avatar-NN.webp` (
 
 ## 6. O que ficou de fora
 
-- **Não conferido visualmente pelo Galdino:** os 20 avatares no app real, no PC e no celular (tela inicial, Loja e Perfil), principalmente o enquadramento e a aura dos níveis 10 a 20, o 18 e a aura que encosta na borda do círculo nos níveis 13 e 15. A matriz marca A3 e A4 como `Verificar` até essa conferência. A verificação automática, a conferência dos pixels e a página de conferência olhada por Claude no Chrome não substituem os olhos do Galdino.
+- **Conferido pelo Galdino em 22/12/2026:** os 20 avatares, na página de conferência, nos três tamanhos (92, 112 com borda e 136), incluindo o 18, o 13 e o 15. Aprovou todos, sem pedir ajuste.
+- **Não conferido visualmente:** os avatares dentro do app real, no PC e no celular (tela inicial, Loja e Perfil, depois de atualizar o PWA). Esta etapa não fez esse registro; a página de conferência usa os mesmos arquivos e os mesmos tamanhos, mas não é o app.
 - **Etapa 05B:** as 24 conquistas e os 24 badges com imagem provisória e os ícones do PWA (A6). As imagens finais ainda não existem; são do Galdino.
 - **Banco real:** nada desta etapa foi gravado nele.
 - **Etapa 06:** quiz e trilha.
