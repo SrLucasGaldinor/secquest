@@ -1780,7 +1780,16 @@ input::placeholder {
 .rank-linha { display: flex; align-items: center; flex-wrap: wrap; column-gap: 8px; row-gap: 4px; }
 .rank-linha--centro { justify-content: center; column-gap: 10px; }
 .rank-nome--17 { font-size: 17px; line-height: 1.2; }
+/*
+ * O badge final é quadrado (256x256). O chapéu do protótipo era largo (320x213, razão 1,5): a 30 px de
+ * largura ele ocupava só 20 px de altura. Com a imagem quadrada a linha do rank cresceria, então a
+ * largura sobe de 30 para 33 px e de 38 para 42 px (o chapéu aparece do mesmo tamanho de antes, já que
+ * o desenho ocupa cerca de 90% da largura) e a margem vertical negativa devolve a altura do protótipo:
+ * (largura nova - altura antiga) / 2 = (33 - 20) / 2 = 6,5 px e (42 - 25,3) / 2 = 8,4 px.
+ */
 .badge-equipado { flex: none; display: block; height: auto; }
+.badge-equipado--30 { width: 33px; margin: -6.5px 0; }
+.badge-equipado--38 { width: 42px; margin: -8.4px 0; }
 
 /* Missões de hoje */
 .missao { width: 100%; min-height: 64px; display: flex; align-items: center; gap: 12px; padding: 10px 12px; text-align: left; color: var(--txt); background: var(--painel2); border: 1px solid var(--linha); border-radius: 10px; }
