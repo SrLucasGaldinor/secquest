@@ -27,7 +27,7 @@
 | 02    | Núcleo de monitoramento (regras, API, telas) | Concluída | [02-nucleo-monitoramento.md](docs/etapas/02-nucleo-monitoramento.md) |
 | 03    | Pacote único, HTTPS pelo Tailscale e PWA no Android | Concluída | [03-publicacao-android.md](docs/etapas/03-publicacao-android.md) |
 | 03B   | Fidelidade ao protótipo (telas e regras) | Concluída (conferência de ações que gravam dados pendente) | [03b-fidelidade.md](docs/etapas/03b-fidelidade.md) |
-| 04    | Missões do dia, circuitos, Loja e 50 conquistas | Concluída (dica da Leitura em páginas a conferir em 22/12/2026) | [04-missoes-loja-conquistas.md](docs/etapas/04-missoes-loja-conquistas.md) |
+| 04    | Missões do dia, circuitos, Loja e 50 conquistas | Concluída | [04-missoes-loja-conquistas.md](docs/etapas/04-missoes-loja-conquistas.md) |
 | 05    | Avatares finais (20 WebP, um por rank) | Concluída | [05-avatares-finais.md](docs/etapas/05-avatares-finais.md) |
 
 O inventário de itens do protótipo e o status de cada um estão em [paridade-prototipo.md](docs/paridade-prototipo.md). A próxima é a Etapa 05B (24 conquistas, 24 badges e ícones do PWA, quando as imagens estiverem prontas), depois a 06 (quiz e trilha).

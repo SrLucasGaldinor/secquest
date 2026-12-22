@@ -10,7 +10,7 @@
 | **Data de Execução**  | 21 de Dezembro de 2026                                        |
 | **Responsável**       | Galdino                                                       |
 | **Ambiente**          | Windows 11, JDK 21, Node.js 24, PostgreSQL 18                 |
-| **Status**            | Concluído, com um item pendente de conferência (ver seção 6): a dica da Leitura em páginas |
+| **Status**            | Concluído; a dica da Leitura em páginas (C5) foi conferida pelo Galdino em 22/12/2026 |
 
 ---
 
@@ -152,7 +152,7 @@ Nenhuma decisão foi vetada pelo Galdino. Escolhas de implementação:
 
 ## 6. O que ficou de fora
 
-- **Não conferido visualmente:** a dica `> missão de hoje: x/y pgs · cumprida` (ou `· faltam n`) na Leitura em páginas (C5, `Verificar`, nota V5). Em 21/12/2026 a missão de Leitura era em minutos. O Galdino confere em 22/12/2026, quando a Leitura é de 13 páginas. Também não foi conferida a largura de celular pelo agente (a conferência do Galdino cobriu os itens 1 a 6).
+- **Conferido depois do fechamento:** a dica `> missão de hoje: x/y pgs · cumprida` (ou `· faltam n`) na Leitura em páginas (C5, nota V5). O Galdino conferiu em 22/12/2026, com a Leitura de 13 páginas, e estava igual ao protótipo (C5 `Igual`). Não foi conferida a largura de celular pelo agente (a conferência do Galdino cobriu os itens 1 a 7).
 - **Banco real:** nada desta etapa foi gravado nele. As migrações e o passo retroativo rodam quando o Galdino subir o pacote, depois do backup. Tudo foi verificado em PostgreSQL temporário e em H2.
 - **Verificar da 03B** (notas V1 e V2, 15 itens): continuam como estavam.
 - **Etapa 05, arte final:** os avatares 10 (com aura) e 11 a 20, os ícones do PWA e as conquistas que usam o bloco com sigla do protótipo (`familia-*`) até haver arte própria.
