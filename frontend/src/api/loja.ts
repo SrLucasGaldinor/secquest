@@ -5,7 +5,8 @@ export type BadgeNaLoja = { id: string; nome: string; preco: number; adquirido: 
 export type Bonus = {
   id: string
   nome: string
-  multiplicador: number
+  /** Hoje só existem o Megabit (2) e o Gigabit (3); cada multiplicador tem a sua imagem. */
+  multiplicador: 2 | 3
   horas: number
   preco: number
   ofensivaMinima: number

@@ -37,6 +37,13 @@ PASTA_CONQ = os.path.join(RAIZ, "Achiviments")
 PASTA_BADGE = os.path.join(RAIZ, "Badges")
 SAIDA_CONQ = os.path.join(AQUI, "webp", "conquistas")
 SAIDA_BADGE = os.path.join(AQUI, "webp", "badges")
+PASTA_XP = os.path.join(RAIZ, "Bonus-XP")
+SAIDA_XP = os.path.join(AQUI, "webp", "bonus-xp")
+# Bonus de XP: so 2 imagens para os 6 bonus do catalogo (a duracao nao muda a arte).
+BONUS_XP = [
+    {"id": "x2", "multiplicador": 2, "nome": "Megabit", "cabo": "CAT5 azul", "origem": "xp-x2.png", "usado_por": ["x2-1", "x2-2", "x2-3"]},
+    {"id": "x3", "multiplicador": 3, "nome": "Gigabit", "cabo": "CAT6E vermelho", "origem": "xp-x3.png", "usado_por": ["x3-1", "x3-2", "x3-3"]},
+]
 
 QUALIDADE = 88
 QUALIDADE_ALFA = 100
@@ -146,8 +153,9 @@ def main():
     cat = json.load(open(CATALOGO, encoding="utf-8"))
     os.makedirs(SAIDA_CONQ, exist_ok=True)
     os.makedirs(SAIDA_BADGE, exist_ok=True)
-    itens_c, itens_b, falhas = [], [], []
-    tot = {"png_c": 0, "png_b": 0, "webp_c": 0, "webp_b": 0}
+    os.makedirs(SAIDA_XP, exist_ok=True)
+    itens_c, itens_b, itens_x, falhas = [], [], [], []
+    tot = {"png_c": 0, "png_b": 0, "webp_c": 0, "webp_b": 0, "png_x": 0, "webp_x": 0}
 
     for c in cat["conquistas"]:
         origem = os.path.join(PASTA_CONQ, "conquista-%s.png" % c["id"])
@@ -203,11 +211,38 @@ def main():
             "diff_media_webp": round(r["diff_media"], 3), "diff_max_webp": round(r["diff_max"], 1),
         })
 
-    todos = itens_c + itens_b
-    print("conquistas: %d  badges: %d" % (len(itens_c), len(itens_b)))
+    for x in BONUS_XP:
+        origem = os.path.join(PASTA_XP, x["origem"])
+        rel = "webp/bonus-xp/bonus-xp-%s.webp" % x["id"]
+        destino = os.path.join(AQUI, rel)
+        if not os.path.isfile(origem):
+            raise SystemExit("ERRO: falta %s" % origem)
+        r = converter(origem, destino, 288)
+        if max(r["cantos_alfa"]) > 8:
+            falhas.append("%s: canto nao transparente %s" % (x["id"], r["cantos_alfa"]))
+        if r["diff_media"] > LIMITE_MEDIA or r["diff_max"] > LIMITE_MAXIMO:
+            falhas.append("%s: diferenca media %.2f maxima %.0f" % (x["id"], r["diff_media"], r["diff_max"]))
+        tp, tw = os.path.getsize(origem), os.path.getsize(destino)
+        tot["png_x"] += tp
+        tot["webp_x"] += tw
+        itens_x.append({
+            "id": x["id"], "multiplicador": x["multiplicador"], "nome": x["nome"], "cabo": x["cabo"],
+            "usado_por": x["usado_por"],
+            "origem": "Bonus-XP/%s" % x["origem"],
+            "png_bytes": tp, "sha256_png_origem": sha256_arquivo(origem),
+            "origem_tem_c2pa": "caBX" in blocos_png(origem),
+            "sha256_pixels_origem": r["sha256_pixels"],
+            "largura": 288, "altura": 288, "caixa_visivel": r["bbox"],
+            "webp": rel, "webp_bytes": tw, "sha256_webp": sha256_arquivo(destino),
+            "diff_media_webp": round(r["diff_media"], 3), "diff_max_webp": round(r["diff_max"], 1),
+        })
+
+    todos = itens_c + itens_b + itens_x
+    print("conquistas: %d  badges: %d  bonus de XP: %d" % (len(itens_c), len(itens_b), len(itens_x)))
     print("PNG origem:  conquistas %d bytes, badges %d bytes" % (tot["png_c"], tot["png_b"]))
     print("WebP gerado: conquistas %d bytes, badges %d bytes (total %d)" % (
         tot["webp_c"], tot["webp_b"], tot["webp_c"] + tot["webp_b"]))
+    print("bonus de XP: PNG %d bytes, WebP %d bytes" % (tot["png_x"], tot["webp_x"]))
     print("diff media: max %.3f | diff max: max %.1f" % (
         max(i["diff_media_webp"] for i in todos), max(i["diff_max_webp"] for i in todos)))
     if falhas:
@@ -217,16 +252,19 @@ def main():
         raise SystemExit("Abortado: nada de manifesto, previa ou pagina foi gravado.")
 
     manifesto = {
-        "descricao": "Arte final de conquistas e badges (Etapa 05B): WebP gerados dos PNG em Achiviments e Badges.",
+        "descricao": "Arte final de conquistas, badges e bonus de XP (Etapa 05B): WebP gerados dos PNG em Achiviments, Badges e Bonus-XP.",
         "gerado_com": {"pillow": PIL.__version__, "libwebp": features.version("webp"),
                        "qualidade": QUALIDADE, "alpha_quality": QUALIDADE_ALFA, "method": METODO},
         "limites_de_diferenca": {"media": LIMITE_MEDIA, "maximo": LIMITE_MAXIMO, "sobre": "#0e141b"},
         "totais": {"png_origem_conquistas": tot["png_c"], "png_origem_badges": tot["png_b"],
                    "webp_conquistas": tot["webp_c"], "webp_badges": tot["webp_b"],
-                   "webp_total": tot["webp_c"] + tot["webp_b"]},
+                   "webp_total": tot["webp_c"] + tot["webp_b"],
+                   "png_origem_bonus_xp": tot["png_x"], "webp_bonus_xp": tot["webp_x"],
+                   "webp_total_com_bonus_xp": tot["webp_c"] + tot["webp_b"] + tot["webp_x"]},
         "exibicao_no_prototipo": {
             "conquista": "52 (aviso), 56 (recentes), 64 (lista) px, border-radius 10 px; bloqueada: grayscale(1) brightness(0.55)",
             "badge_na_loja": "88x88 px, object-fit: contain",
+            "bonus_de_xp": "cartao do bonus na Loja: 56x56 px, border-radius 10 px; no prototipo era o texto 2X ou 3X sobre fundo tingido com borda (multStyle); a imagem nova traz quadrado, cor e texto e substitui esse conteudo; bloqueado (ofensiva insuficiente): grayscale(1) brightness(0.55), como nas conquistas",
             "badge_equipado": "width 30 px (nome do rank no painel e no resumo) e 38 px (perfil), height auto",
             "badge_equipado_no_app": "width 33 px e 42 px, height auto, margem vertical -6,5 px e -8,4 px (a linha do rank mantem a altura do prototipo) e ajuste vertical por badge (ajuste_vertical_256)",
         },
@@ -238,6 +276,7 @@ def main():
         },
         "conquistas": itens_c,
         "badges": itens_b,
+        "bonus_xp": itens_x,
     }
     with open(os.path.join(AQUI, "manifesto-loja-final.json"), "w", encoding="utf-8") as f:
         json.dump(manifesto, f, ensure_ascii=False, indent=2)
@@ -245,7 +284,7 @@ def main():
 
     previa_conquistas(itens_c)
     previa_badges(itens_b)
-    pagina(itens_c, itens_b)
+    pagina(itens_c, itens_b, itens_x)
     print("OK: manifesto, previas e conferencia-loja.html gravados.")
 
 
@@ -274,8 +313,22 @@ def previa_badges(itens):
 GRUPOS_BADGE = [("chapeus", "chapéus"), ("comum", "comum"), ("raro", "raro"), ("epico", "épico"), ("lendario", "lendário")]
 
 
-def pagina(itens_c, itens_b):
+def pagina(itens_c, itens_b, itens_x):
     e = html.escape
+    linhas_x = []
+    for x in itens_x:
+        acento = "#38bdf8" if x["multiplicador"] == 2 else "#a78bfa"
+        rgb = ",".join(str(int(acento[k:k + 2], 16)) for k in (1, 3, 5))
+        linhas_x.append(
+            '<tr><td>%s<br><small>%s</small></td>'
+            '<td><img src="%s" alt="" width="144" height="144" style="border-radius:10px"></td>'
+            '<td><img src="%s" alt="" width="56" height="56" style="border-radius:10px"></td>'
+            '<td><img src="%s" alt="" width="56" height="56" style="border-radius:10px;filter:grayscale(1) brightness(.55)"></td>'
+            '<td><div style="width:56px;height:56px;box-sizing:border-box;border-radius:10px;display:flex;align-items:center;justify-content:center;'
+            'font-family:ui-monospace,Consolas,monospace;font-weight:800;font-size:22px;color:%s;background:rgba(%s,.14);border:1px solid %s">%dX</div></td>'
+            '<td><small>%s</small></td></tr>' % (
+                e(x["nome"]), e(x["cabo"]), e(x["webp"]), e(x["webp"]), e(x["webp"]),
+                acento, rgb, acento, x["multiplicador"], e(", ".join(x["usado_por"]))))
     sec_c = []
     for sigla, (rotulo, cor) in FAMILIAS.items():
         lista = [i for i in itens_c if i["familia"] == sigla]
@@ -345,8 +398,13 @@ Colunas: <b>literal</b> = CSS idêntico ao protótipo; <b>mesmo tamanho</b> = la
 O número abaixo do id é o deslocamento em px de CSS a 33 px de largura (negativo sobe). A moldura tracejada mostra a altura da linha.</p>
 <table><tr><th>id</th><th>30 px literal</th><th>33 px mesmo tamanho</th><th>33 px com ajuste</th><th>38 px literal</th><th>42 px mesmo tamanho</th><th>42 px com ajuste</th></tr>
 %s</table>
+<h2>4. Bônus de XP (cartão da Loja, 56 por 56 px)</h2>
+<p class="n">No protótipo o espaço à esquerda do cartão de bônus mostrava só o texto "2X" ou "3X" sobre um fundo tingido com borda (última coluna, como era). A imagem nova traz o quadrado, a cor, o cabo e a etiqueta com o multiplicador, e substitui esse conteúdo. Bloqueado (ofensiva insuficiente) o app aplica o mesmo filtro cinza das conquistas.
+Duas imagens atendem os seis bônus: a duração (1, 2 ou 3 horas) não muda a arte.</p>
+<table><tr><th>bônus</th><th>original 144 px</th><th>56 px disponível</th><th>56 px bloqueado</th><th>como era no protótipo (56 px)</th><th>usada por</th></tr>
+%s</table>
 </body></html>
-""" % (len(itens_c), len(itens_b), "".join(sec_c), "".join(sec_b), "".join(linhas_eq))
+""" % (len(itens_c), len(itens_b), "".join(sec_c), "".join(sec_b), "".join(linhas_eq), "".join(linhas_x))
     with open(os.path.join(AQUI, "conferencia-loja.html"), "w", encoding="utf-8") as f:
         f.write(doc)
 

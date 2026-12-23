@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { acaoDoBadge, buscarLoja, comprarBonus, type BadgeNaLoja, type Bonus, type Loja as DadosDaLoja } from '../api/loja'
 import { ajudaDaSemana, ajudaDoBonus } from '../ajudas'
 import { avatarDoRank } from '../arte'
-import { IMAGEM_DO_BADGE } from '../arte/imagensDaLoja'
+import { IMAGEM_DO_BADGE, IMAGEM_DO_BONUS } from '../arte/imagensDaLoja'
 import { BadgeEquipado } from '../componentes/BadgeEquipado'
 import { BotaoAjuda } from '../componentes/Ajuda'
 import { Carregando, Erro } from '../componentes/Erro'
@@ -55,7 +55,7 @@ function CartaoDoBonus({ b, loja, ocupado, comprar }: {
   return (
     <div className="bonus" data-trancado={semOfensiva}>
       <div className="bonus-topo">
-        <div className={`bonus-mult bonus-mult--${b.multiplicador}`}>{b.multiplicador}X</div>
+        <img className="bonus-mult" src={IMAGEM_DO_BONUS[b.multiplicador]} alt={`${b.multiplicador}X`} />
         <div className="bonus-meio">
           <div className="bonus-titulo">
             {b.nome} de XP em {b.multiplicador === 2 ? 'Dobro' : 'Triplo'}

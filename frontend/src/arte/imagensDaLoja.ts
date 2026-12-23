@@ -1,4 +1,4 @@
-// Imagem de cada conquista (50) e de cada badge (31): arte final em WebP, aprovada pelo Galdino.
+// Imagem de cada conquista (50), de cada badge (31) e de cada bônus de XP (2): arte final em WebP, aprovada pelo Galdino.
 // Origem, tamanhos e SHA-256 de cada arquivo: docs/arte/loja/manifesto-loja-final.json.
 // O troféu continua sendo o SVG do protótipo.
 
@@ -83,9 +83,21 @@ import badgeMascara from './loja/badge-mascara.webp'
 import badgeDragao from './loja/badge-dragao.webp'
 import badgeRoot from './loja/badge-root.webp'
 import badgeBomba from './loja/badge-bomba.webp'
+import type { Bonus } from '../api/loja'
+import bonusXpX2 from './loja/bonus-xp-x2.webp'
+import bonusXpX3 from './loja/bonus-xp-x3.webp'
 import imgIconeTrophySvg from './loja/icone-trophy.svg'
 
 export const TROFEU = imgIconeTrophySvg
+
+/**
+ * A imagem do bônus de XP, pelo multiplicador (a duração de 1, 2 ou 3 horas não muda a arte).
+ * Sem imagem reserva: se um multiplicador novo entrar em `Bonus`, o TypeScript acusa a chave que falta.
+ */
+export const IMAGEM_DO_BONUS: Record<Bonus['multiplicador'], string> = {
+  2: bonusXpX2,
+  3: bonusXpX3,
+}
 
 export const IMAGEM_DA_CONQUISTA: Record<string, string> = {
   first: conquistaFirst,

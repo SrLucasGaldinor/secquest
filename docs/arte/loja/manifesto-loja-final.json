@@ -1,5 +1,5 @@
 {
-  "descricao": "Arte final de conquistas e badges (Etapa 05B): WebP gerados dos PNG em Achiviments e Badges.",
+  "descricao": "Arte final de conquistas, badges e bonus de XP (Etapa 05B): WebP gerados dos PNG em Achiviments, Badges e Bonus-XP.",
   "gerado_com": {
     "pillow": "12.3.0",
     "libwebp": "1.6.0",
@@ -17,11 +17,15 @@
     "png_origem_badges": 2090745,
     "webp_conquistas": 612442,
     "webp_badges": 313036,
-    "webp_total": 925478
+    "webp_total": 925478,
+    "png_origem_bonus_xp": 261734,
+    "webp_bonus_xp": 36404,
+    "webp_total_com_bonus_xp": 961882
   },
   "exibicao_no_prototipo": {
     "conquista": "52 (aviso), 56 (recentes), 64 (lista) px, border-radius 10 px; bloqueada: grayscale(1) brightness(0.55)",
     "badge_na_loja": "88x88 px, object-fit: contain",
+    "bonus_de_xp": "cartao do bonus na Loja: 56x56 px, border-radius 10 px; no prototipo era o texto 2X ou 3X sobre fundo tingido com borda (multStyle); a imagem nova traz quadrado, cor e texto e substitui esse conteudo; bloqueado (ofensiva insuficiente): grayscale(1) brightness(0.55), como nas conquistas",
     "badge_equipado": "width 30 px (nome do rank no painel e no resumo) e 38 px (perfil), height auto",
     "badge_equipado_no_app": "width 33 px e 42 px, height auto, margem vertical -6,5 px e -8,4 px (a linha do rank mantem a altura do prototipo) e ajuste vertical por badge (ajuste_vertical_256)"
   },
@@ -2070,6 +2074,66 @@
       "sha256_webp": "5392968e46dee7810e531485be5e087ee20ea99f2cd33bbe85bcc0c826a0114e",
       "diff_media_webp": 1.142,
       "diff_max_webp": 25.0
+    }
+  ],
+  "bonus_xp": [
+    {
+      "id": "x2",
+      "multiplicador": 2,
+      "nome": "Megabit",
+      "cabo": "CAT5 azul",
+      "usado_por": [
+        "x2-1",
+        "x2-2",
+        "x2-3"
+      ],
+      "origem": "Bonus-XP/xp-x2.png",
+      "png_bytes": 127897,
+      "sha256_png_origem": "774ad44cba0da72d6034f1f65b9badfa3cee408c23c1d72cb142714427f52b22",
+      "origem_tem_c2pa": true,
+      "sha256_pixels_origem": "23c99afe898d2933e6e00eb44fe5a091e929ba07fd4617aa86dd15997ab0b215",
+      "largura": 288,
+      "altura": 288,
+      "caixa_visivel": [
+        0,
+        0,
+        287,
+        287
+      ],
+      "webp": "webp/bonus-xp/bonus-xp-x2.webp",
+      "webp_bytes": 17608,
+      "sha256_webp": "8c503188b43cb63d58500c8d0d04919db4d25a339ca9743ae9a360841bbcfea7",
+      "diff_media_webp": 2.196,
+      "diff_max_webp": 30.0
+    },
+    {
+      "id": "x3",
+      "multiplicador": 3,
+      "nome": "Gigabit",
+      "cabo": "CAT6E vermelho",
+      "usado_por": [
+        "x3-1",
+        "x3-2",
+        "x3-3"
+      ],
+      "origem": "Bonus-XP/xp-x3.png",
+      "png_bytes": 133837,
+      "sha256_png_origem": "ce2348cca89096f3f14b0b9094b3a1745adbe903e708f9c3e69a6ece89e3e6a6",
+      "origem_tem_c2pa": true,
+      "sha256_pixels_origem": "8d5e43ba411f017e2e9f4fde79dee95b2e938e5fd2d03dd14f6fd646ba54f07d",
+      "largura": 288,
+      "altura": 288,
+      "caixa_visivel": [
+        0,
+        0,
+        287,
+        287
+      ],
+      "webp": "webp/bonus-xp/bonus-xp-x3.webp",
+      "webp_bytes": 18796,
+      "sha256_webp": "7640097fbf8b5db78ad4a2926758b9b5de8dfa7c1d9379d4bee15e959747f09d",
+      "diff_media_webp": 2.398,
+      "diff_max_webp": 35.0
     }
   ]
 }
