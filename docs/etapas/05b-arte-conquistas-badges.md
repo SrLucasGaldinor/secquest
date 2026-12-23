@@ -10,7 +10,7 @@
 | **Data de Execução**  | 22 de Dezembro de 2026                                        |
 | **Responsável**       | Galdino                                                       |
 | **Ambiente**          | Windows 11, JDK 21, Node.js 24, PostgreSQL 18 (cluster temporário), Python com Pillow, Edge/Chromium para as medições |
-| **Status**            | Concluído. O Galdino conferiu e aprovou na página de conferência e na demonstração (porta 8081); a conferência no app real (PC e celular) ainda não foi registrada (ver seção 6) |
+| **Status**            | Concluído. O Galdino conferiu e aprovou na página de conferência e na demonstração (porta 8081); no app real (porta 8080, jar novo subido em 22/12/2026), o Galdino conferiu no PC e no celular (PWA atualizado): correto, sem problemas (ver seção 6) |
 
 ---
 
@@ -135,7 +135,7 @@ Sem o ajuste por badge (só com tamanho e margem), o cadeado ficava até 3,5 px 
 ## 6. O que ficou de fora
 
 - **Conferido pelo Galdino em 22/12/2026:** na página de conferência e na demonstração (porta 8081), os 50 ícones em cor e em cinza (incluindo o `conquista-hat1`, "Chapéu Novo", que ocupa cerca de 1 px a menos), os 31 badges no cartão de 88 px, o aviso, a lista, os recentes, a Loja e a linha do rank. Não encontrou divergência. Escolheu o badge "mesmo tamanho" com o ajuste por badge e aceitou o painel como está.
-- **Não conferido visualmente:** as imagens dentro do app real, no PC e no celular, depois de subir o `.jar` novo e atualizar o PWA. A demonstração usa os mesmos arquivos e o mesmo CSS, mas não é o app real.
+- **Conferido no app real em 22/12/2026:** o Galdino subiu o `.jar` novo na instância real (porta 8080) e conferiu no PC e no celular (PWA atualizado): correto, sem problemas. Ele não listou itens específicos; vale o que apareceu nas telas.
 - **Painel:** o centro do badge fica a até 0,43 px do centro das maiúsculas (seção 4); não passa do critério de 0,3 px por limite do alinhamento do texto.
 - **Troféu novo:** não existe; fica o do protótipo até o Galdino decidir.
 - **Etapa 05C:** os ícones do app (PWA, A6). As imagens finais ainda não existem; são do Galdino.
@@ -195,7 +195,7 @@ A linha de cima do cartão também ficou igual (62,89 px liberado e 79,78 px blo
 
 **Testes:** `npm run lint` e `npm run build` limpos; `mvnw -Pempacotar clean package` com 107 testes e 0 falhas. Precache: 119 para 121 entradas (2292,57 para 2327,82 KiB), com os dois `bonus-xp-*.webp` no `dist/sw.js`. O jar tem 55.253.839 bytes e serve os dois arquivos com 200, `Content-Type: image/webp` e `Content-Length` igual ao do arquivo (17608 e 18796). Os 83 WebP batem com o manifesto e nenhum tem bloco C2PA.
 
-**Não conferido:** o app real (PC e celular), depois de subir o `.jar` novo e atualizar o PWA.
+**Conferido no app real em 22/12/2026** (PC e celular, PWA atualizado): correto, sem problemas.
 
 **Conceito 9: texto alternativo (`alt`) de imagem.** O protótipo mostrava "2X" ou "3X" como texto na tela. Ao trocar por imagem, um leitor de tela perderia essa informação, porque só o desenho a carrega. O `alt="2X"` devolve o mesmo texto ao leitor de tela, no mesmo lugar do cartão. Se a imagem fosse só decorativa, o `alt` iria vazio (`alt=""`), para o leitor pular.
 
