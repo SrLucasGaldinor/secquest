@@ -27,7 +27,7 @@
 | `frontend/src/arte/loja/conquista-<id>.webp` | 50 ícones de conquista, 288×288, com transparência (alfa). |
 | `frontend/src/arte/loja/badge-<id>.webp` | 31 badges, 256×256, com alfa. |
 | `frontend/src/arte/loja/` (apagados) | 46 arquivos provisórios: 9 `familia-*.png`, 4 `raridade-*.png`, 7 `chapeu-*` e 26 `icone-*`. Só `icone-trophy.svg` (o troféu do protótipo) ficou. |
-| `frontend/src/arte/imagensDaLoja.ts` | Importa os 81 WebP e o troféu e monta `IMAGEM_DA_CONQUISTA` (50 ids), `IMAGEM_DO_BADGE` (31 ids) e `TROFEU`. |
+| `frontend/src/arte/imagensDaLoja.ts` | Importa os 81 WebP (83 com o bônus de XP, ver o Complemento) e o troféu e monta `IMAGEM_DA_CONQUISTA` (50 ids), `IMAGEM_DO_BADGE` (31 ids) e `TROFEU`. |
 | `frontend/src/arte/ajusteDoBadge.ts` | `AJUSTE_VERTICAL_DO_BADGE`: o deslocamento vertical de cada um dos 31 badges, gerado a partir do manifesto por script (não é editado à mão). |
 | `frontend/src/componentes/BadgeEquipado.tsx` | Passa o ajuste do badge ao CSS na variável `--ajuste`. |
 | `frontend/src/index.css` | Geometria do badge equipado (`--w`, `--m`, `--corr`); ver seção 5. |
@@ -70,8 +70,8 @@ Para atualizar o app instalado no celular, veja a seção 5.10 do README (fechar
 | ----------- | --------- |
 | `npm run lint` e `npm run build` | Limpos. O `dist/sw.js` lista os 81 WebP novos (o `badge-terminal` está embutido no JS) e nenhum arquivo provisório. |
 | `mvnw -Pempacotar clean package` | **107 testes, 0 falhas** (H2; nenhum toca a porta 5432). |
-| SHA-256 dos 81 WebP contra o manifesto | Batem; 612.442 bytes (conquistas) + 313.036 bytes (badges) = 925.478 bytes. |
-| Blocos de cada WebP | Só `VP8X`, `ALPH` e `VP8`; nenhum com bloco C2PA. |
+| SHA-256 dos WebP contra o manifesto | Batem. Na tag: 81 WebP, 612.442 bytes (conquistas) + 313.036 bytes (badges) = 925.478 bytes. Depois da tag entraram os 2 do bônus de XP (36.404 bytes): 83 WebP e 961.882 bytes (ver o Complemento). |
+| Blocos de cada WebP | Só `VP8X`, `ALPH` e `VP8`; nenhum dos 83 com bloco C2PA. |
 | Ids | Catálogo do Galdino, `Catalogo.java`, manifesto, arquivos e chaves de `imagensDaLoja.ts`: 50 conquistas e 31 badges, sem sobra nem falta. |
 | Jar novo em cluster temporário (porta 8081, só localhost) | Os 80 arquivos separados respondem 200, `Content-Type: image/webp` e `Content-Length` igual ao do arquivo. |
 | Segredos no `.jar` | Nenhuma senha de banco nem endereço da tailnet dentro do jar (conferido sem imprimir). |
@@ -161,6 +161,43 @@ Sem o ajuste por badge (só com tamanho e margem), o cadeado ficava até 3,5 px 
 6. **Três SHA-256 diferentes.** O SHA-256 do PNG de origem identifica o arquivo (inclusive o C2PA); o dos pixels identifica só a imagem; o do WebP identifica o arquivo que o app serve. É a mesma ideia do checksum do Flyway: se o conteúdo mudar sem querer, o hash acusa.
 7. **Centro geométrico e centro óptico.** O centro geométrico é o meio da caixa que cerca o desenho visível; o centro óptico (peso visual) é onde fica a massa do desenho. Um cadeado tem a argola fina em cima e o corpo grosso embaixo: a caixa é simétrica, mas o olho vê o corpo, mais baixo. Por isso o ajuste usa o centro de massa do miolo, sem o contorno branco, e não o centro da caixa.
 8. **`transform` não altera o layout e `margin` altera.** `margin` entra na conta do tamanho da linha: com margem negativa a linha encolhe e os vizinhos se movem. `transform: translateY` só muda onde o elemento é desenhado, depois de o layout estar calculado; a linha do rank continua com a mesma altura e nada ao redor se move. Por isso a margem corrige a altura e o `transform` corrige a posição visual.
+9. **Texto alternativo (`alt`) da imagem.** Ver o Complemento depois da tag, abaixo.
+
+---
+
+## Complemento depois da tag: arte do bônus de XP
+
+O bônus de XP (Megabit e Gigabit) entrou **depois** da tag `etapa-05b`, que continua em `c326ab6` (código e documentação da conferência das conquistas e dos badges). A arte do bônus foi entregue em seguida e entrou como commit novo em `main`: **`1ef27d0`** (`feat(front): arte do bonus de XP (Megabit e Gigabit) no cartao da Loja`). O Galdino conferiu os cartões, liberado e bloqueado, em 22/12/2026, e aprovou.
+
+**Contagem atual:** 83 WebP em `frontend/src/arte/loja/` (50 conquistas, 31 badges e 2 bônus de XP), 961.882 bytes; o manifesto ganhou a lista `bonus_xp`. Os PNG originais do bônus (`Bonus-XP\xp-x2.png` e `xp-x3.png`, 288×288) têm C2PA e ficam fora do app e do repositório.
+
+| Onde | O que mudou |
+| ---- | ----------- |
+| `frontend/src/arte/loja/bonus-xp-x2.webp` e `bonus-xp-x3.webp` | 288×288 com alfa, 17.608 e 18.796 bytes. Têm mais de 4.096 bytes, então **não** são embutidos no JavaScript. |
+| `frontend/src/arte/imagensDaLoja.ts` | `IMAGEM_DO_BONUS: Record<Bonus['multiplicador'], string>`: a chave 2 usa `bonus-xp-x2` e a chave 3 usa `bonus-xp-x3`. |
+| `frontend/src/api/loja.ts` | `Bonus.multiplicador` passou de `number` a `2 \| 3`. Sem imagem reserva: se entrar um multiplicador novo, o `tsc` acusa a chave que falta (testado removendo a chave 3). |
+| `frontend/src/telas/Loja.tsx` | A div com o texto `2X` ou `3X` virou `<img className="bonus-mult" … alt="2X">` (ou `3X`). |
+| `frontend/src/index.css` | Saíram cor, fundo, borda, fonte e as variantes `--2` e `--3`. Ficou a caixa de 56×56 px, raio 10, e, bloqueado, `filter: grayscale(1) brightness(0.55)`. |
+| `docs/arte/loja/` | Script e manifesto com o bloco `bonus_xp`. |
+
+**Mapeamento:** pelo multiplicador, não pelo id. `x2-1`, `x2-2` e `x2-3` (Megabit, 2×) usam `bonus-xp-x2.webp`; `x3-1`, `x3-2` e `x3-3` (Gigabit, 3×) usam `bonus-xp-x3.webp`. A duração (1, 2 ou 3 horas) não muda a arte.
+
+**Estado bloqueado (ofensiva menor que a mínima).** A própria imagem fica em cinza, com o mesmo filtro das conquistas bloqueadas. No protótipo o texto e a borda ficavam apagados e a tinta de fundo ia a 5%. Registrado como Z17 na matriz. O resto do cartão (título, cadeado, preço, botão e ajuda) não mudou.
+
+**Altura dos cartões** (px de CSS, Chromium, larguras de 360 e 430 px, antes e depois da troca; os seis cartões deram o mesmo valor):
+
+| Cartão | Liberado antes | Liberado depois | Bloqueado antes | Bloqueado depois |
+| ------ | -------------- | --------------- | --------------- | ---------------- |
+| Megabit 1, 2 e 3 | 148,89 | 148,89 | 165,78 | 165,78 |
+| Gigabit 1, 2 e 3 | 148,89 | 148,89 | 165,78 | 165,78 |
+
+A linha de cima do cartão também ficou igual (62,89 px liberado e 79,78 px bloqueado). No estado bloqueado o texto "Liberado com N dias de ofensiva" passa a duas linhas, e isso já era assim antes.
+
+**Testes:** `npm run lint` e `npm run build` limpos; `mvnw -Pempacotar clean package` com 107 testes e 0 falhas. Precache: 119 para 121 entradas (2292,57 para 2327,82 KiB), com os dois `bonus-xp-*.webp` no `dist/sw.js`. O jar tem 55.253.839 bytes e serve os dois arquivos com 200, `Content-Type: image/webp` e `Content-Length` igual ao do arquivo (17608 e 18796). Os 83 WebP batem com o manifesto e nenhum tem bloco C2PA.
+
+**Não conferido:** o app real (PC e celular), depois de subir o `.jar` novo e atualizar o PWA.
+
+**Conceito 9: texto alternativo (`alt`) de imagem.** O protótipo mostrava "2X" ou "3X" como texto na tela. Ao trocar por imagem, um leitor de tela perderia essa informação, porque só o desenho a carrega. O `alt="2X"` devolve o mesmo texto ao leitor de tela, no mesmo lugar do cartão. Se a imagem fosse só decorativa, o `alt` iria vazio (`alt=""`), para o leitor pular.
 
 ---
 

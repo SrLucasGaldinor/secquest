@@ -35,7 +35,7 @@ O inventário de itens do protótipo e o status de cada um estão em [paridade-p
 
 **Avatares:** os 20 WebP que o app usa ficam em `frontend/src/arte/` (`avatar-01.webp` a `avatar-20.webp`). O manifesto com o SHA-256, os scripts que os geram e a prévia ficam em `docs/arte/avatares/`. Os PNG mestres **não** vão ao Git: ficam fora do repositório, em `referencia\avatares\png\`.
 
-**Conquistas e badges:** os 50 ícones de conquista (`conquista-<id>.webp`) e os 31 badges (`badge-<id>.webp`) ficam em `frontend/src/arte/loja/`; o troféu continua o `icone-trophy.svg` do protótipo. O manifesto com o SHA-256 (e o ajuste vertical do badge equipado), o script que gera os WebP e as prévias ficam em `docs/arte/loja/`. Os PNG mestres **não** vão ao Git: ficam fora do repositório, nas pastas `Achiviments\` (conquistas) e `Badges\` (badges) do Galdino.
+**Conquistas, badges e bônus de XP:** os 83 WebP (50 ícones de conquista `conquista-<id>.webp`, 31 badges `badge-<id>.webp` e 2 imagens de bônus de XP `bonus-xp-x2.webp` e `bonus-xp-x3.webp`) ficam em `frontend/src/arte/loja/`; o troféu continua o `icone-trophy.svg` do protótipo. O manifesto com o SHA-256 (e o ajuste vertical do badge equipado), o script que gera os WebP e as prévias ficam em `docs/arte/loja/`. Os PNG mestres **não** vão ao Git: ficam fora do repositório, nas pastas `Achiviments\` (conquistas) e `Badges\` (badges) do Galdino.
 
 ---
 
