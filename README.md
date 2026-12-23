@@ -29,10 +29,13 @@
 | 03B   | Fidelidade ao protótipo (telas e regras) | Concluída (conferência de ações que gravam dados pendente) | [03b-fidelidade.md](docs/etapas/03b-fidelidade.md) |
 | 04    | Missões do dia, circuitos, Loja e 50 conquistas | Concluída | [04-missoes-loja-conquistas.md](docs/etapas/04-missoes-loja-conquistas.md) |
 | 05    | Avatares finais (20 WebP, um por rank) | Concluída | [05-avatares-finais.md](docs/etapas/05-avatares-finais.md) |
+| 05B   | Arte final de 50 conquistas e 31 badges (WebP) | Concluída | [05b-arte-conquistas-badges.md](docs/etapas/05b-arte-conquistas-badges.md) |
 
-O inventário de itens do protótipo e o status de cada um estão em [paridade-prototipo.md](docs/paridade-prototipo.md). A próxima é a Etapa 05B (24 conquistas, 24 badges e ícones do PWA, quando as imagens estiverem prontas), depois a 06 (quiz e trilha).
+O inventário de itens do protótipo e o status de cada um estão em [paridade-prototipo.md](docs/paridade-prototipo.md). A próxima é a Etapa 05C (ícones do PWA, quando as imagens estiverem prontas), depois a 06 (quiz e trilha).
 
 **Avatares:** os 20 WebP que o app usa ficam em `frontend/src/arte/` (`avatar-01.webp` a `avatar-20.webp`). O manifesto com o SHA-256, os scripts que os geram e a prévia ficam em `docs/arte/avatares/`. Os PNG mestres **não** vão ao Git: ficam fora do repositório, em `referencia\avatares\png\`.
+
+**Conquistas e badges:** os 50 ícones de conquista (`conquista-<id>.webp`) e os 31 badges (`badge-<id>.webp`) ficam em `frontend/src/arte/loja/`; o troféu continua o `icone-trophy.svg` do protótipo. O manifesto com o SHA-256 (e o ajuste vertical do badge equipado), o script que gera os WebP e as prévias ficam em `docs/arte/loja/`. Os PNG mestres **não** vão ao Git: ficam fora do repositório, nas pastas `Achiviments\` (conquistas) e `Badges\` (badges) do Galdino.
 
 ---
 
@@ -53,7 +56,7 @@ secquest/
   frontend/      React + Vite + TypeScript (PWA)
   scripts/       gerar-pacote.ps1 (gera o .jar completo)
   docs/etapas/   Documentação de cada etapa
-  docs/arte/     Manifesto, scripts e prévia dos avatares (os PNG mestres ficam fora)
+  docs/arte/     Manifesto, scripts e prévias dos avatares e das conquistas e badges (os PNG mestres ficam fora)
 ```
 
 ---
