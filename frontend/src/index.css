@@ -1786,10 +1786,22 @@ input::placeholder {
  * largura sobe de 30 para 33 px e de 38 para 42 px (o chapéu aparece do mesmo tamanho de antes, já que
  * o desenho ocupa cerca de 90% da largura) e a margem vertical negativa devolve a altura do protótipo:
  * (largura nova - altura antiga) / 2 = (33 - 20) / 2 = 6,5 px e (42 - 25,3) / 2 = 8,4 px.
+ *
+ * Ajuste vertical por badge (Z16): cada desenho tem o peso visual em uma altura diferente (o cadeado e
+ * baixo, o chapéu é quase central). O componente passa --ajuste (px na imagem de 256, positivo desce,
+ * valor do manifesto) e o deslocamento sai da MESMA largura: translateY(ajuste * largura / 256).
+ * transform não muda o layout; a margem negativa muda, por isso a margem fica só na linha acima.
+ *
+ * Correção fixa por tamanho de título (Z16): na linha do rank o centro das maiúsculas fica acima do centro da
+ * caixa da linha, e a diferença cresce com a fonte. Medida no Chromium com DPR 1 e 1,25 (média dos badges
+ * dragao, black, cadeado e caveira): painel (fonte 20 px) -0,1 px, resumo (17 px) -0,7 px, perfil (24 px) -1,2 px.
+ * É igual para todos os badges e entra no mesmo translateY, depois do termo proporcional à largura.
  */
-.badge-equipado { flex: none; display: block; height: auto; }
-.badge-equipado--30 { width: 33px; margin: -6.5px 0; }
-.badge-equipado--38 { width: 42px; margin: -8.4px 0; }
+.badge-equipado { flex: none; display: block; width: var(--w); height: auto; margin: var(--m) 0; --corr: -0.1px; transform: translateY(calc(var(--ajuste, 0) * var(--w) / 256 + var(--corr))); }
+.rank-nome--17 ~ .badge-equipado { --corr: -0.7px; }
+.rank-nome--grande ~ .badge-equipado { --corr: -1.2px; }
+.badge-equipado--30 { --w: 33px; --m: -6.5px; }
+.badge-equipado--38 { --w: 42px; --m: -8.4px; }
 
 /* Missões de hoje */
 .missao { width: 100%; min-height: 64px; display: flex; align-items: center; gap: 12px; padding: 10px 12px; text-align: left; color: var(--txt); background: var(--painel2); border: 1px solid var(--linha); border-radius: 10px; }
