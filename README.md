@@ -290,7 +290,7 @@ O script `scripts\inicio-automatico.ps1` usa o Agendador de Tarefas do Windows. 
 - **Como saber que deu certo:** `-Status` mostra a tarefa `Ready` ou `Running`, a porta 8080 "ocupada pelo app iniciado pela tarefa" e o `secquest.log` com a linha de início do Spring Boot; `http://localhost:8080/api/saude` responde.
 - **Não mexe no Tailscale:** o `tailscale serve --bg` já fica guardado no Tailscale. Nunca use `tailscale funnel` nem `tailscale serve reset`.
 
-> **O que foi testado:** a sintaxe do script, o `-Status` e a lógica de início, log e parada com um jar de mentira numa porta de teste (código de saída repassado, rotação do log, PID, `-Parar` só pelo PID, recusa quando a porta está ocupada). **A instalação da tarefa e o `-Iniciar` real não foram executados**: a primeira instalação é sua, depois de ler o script.
+> **O que foi testado:** a sintaxe do script, o `-Status`, a lógica de início, log e parada com um jar de mentira numa porta de teste (código de saída repassado, rotação do log, PID, `-Parar` só pelo PID, recusa quando a porta está ocupada) e, na prática, em 22/12/2026, o `-Instalar` (sem administrador) e o `-Iniciar` com a 8080 livre (o app subiu, `/api/saude` respondeu 200, log e PID conferidos). **Ainda não testados:** o disparo ao entrar no Windows, o reinício após falha, o `-Remover`, o `-Parar` com a tarefa real e a atualização do pacote com a tarefa instalada.
 
 ---
 

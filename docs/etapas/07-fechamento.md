@@ -10,7 +10,7 @@
 | **Data de Execução**  | 22 de Dezembro de 2026                                        |
 | **Responsável**       | Galdino                                                       |
 | **Ambiente**          | Windows 11, JDK 21, PowerShell 5.1 e Agendador de Tarefas do Windows |
-| **Status**            | Em conferência. O Galdino conferiu a 05B no app real (PC e celular) e está registrado; o início automático foi preparado e testado só em parte (ver seção 4), e a instalação é dele |
+| **Status**            | Em conferência. O Galdino conferiu a 05B no app real (PC e celular) e está registrado; o início automático foi instalado e iniciado na prática em 22/12/2026; o disparo ao entrar no Windows, o reinício após falha, o `-Remover` e a atualização do pacote com a tarefa instalada ainda não foram testados (ver seção 4) |
 
 ---
 
@@ -48,7 +48,7 @@
 
 O roteiro completo (subir, parar, a ordem correta para atualizar e o início automático) está no **README, seções 5.11 e 5.12**. Ele fica escrito só lá.
 
-Resumo para instalar o início automático (depois de ler o script):
+Resumo para instalar o início automático (feito em 22/12/2026; para refazer, depois de ler o script):
 
 ```powershell
 .\scripts\inicio-automatico.ps1 -Status      # só lê
@@ -69,8 +69,11 @@ Para subir agora, com o `.jar` antigo parado: `-Iniciar`. Para testar de verdade
 | `-Executar` com um jar de mentira (JDK 21, porta de teste 18080, pasta de dados em área temporária) | Saída padrão e saída de erro caem no mesmo `secquest.log`; o código de saída do java (3) volta como código do script; na segunda execução o log vira `secquest.anterior.log`; o PID é gravado e apagado no fim. |
 | `-Parar` com o jar de mentira em execução | Encerrou o java pelo PID gravado; o PID gravado era do `java.exe` (um primeiro teste pegou o `conhost` filho do `cmd`, e isso foi corrigido). O processo e o arquivo de PID sumiram. Sem PID da tarefa, não para nada. |
 | Porta ocupada (servidor de teste na 18080) | `-Executar` e `-Iniciar` avisam e não sobem outra instância (código 0). |
-| **Não testado** | `-Instalar`, `-Remover`, `-Iniciar` com a tarefa real e o reinício por falha do Agendador. A instalação é do Galdino; por isso o resultado de `Register-ScheduledTask` sem administrador ainda não foi visto. |
-| Nada tocou na instância real nem no banco real | Os testes usaram um jar de mentira, a porta 18080 e uma pasta temporária. As demonstrações das portas 8081 e 8082 e o cluster temporário ficaram como estavam. |
+| **Instalação real** (`-Instalar`, sem administrador, 22/12/2026) | Tarefa `SecQuest` criada, estado `Ready`. Lida de volta: usuário `Test_`, logon interativo, nível de execução `Limited`, gatilho "ao entrar" do mesmo usuário, `RestartCount` 3, `RestartInterval` 1 minuto, sem limite de tempo, `MultipleInstances IgnoreNew`. Ação: PowerShell oculto com `inicio-automatico.ps1 -Executar -Java "<caminho completo do java.exe>"` e pasta de trabalho `backend`. **Nenhuma ocorrência de `password`, `senha` ou `pwd` na definição da tarefa.** |
+| **`-Iniciar` real com a 8080 livre** | O app subiu pela tarefa em cerca de 10 segundos (`Started SecquestApplication in 7.812 seconds` no log). O `-Status` disse "ocupada pelo app iniciado pela tarefa" e deu o PID; `GET /api/saude` respondeu 200 (`status` ok, `banco` ok, versão 0.1.0). O arquivo de PID existe e aponta para um `java`. O `secquest.log` tem 51 linhas e **0 linhas com `password` ou `senha`**. O app achou `backend\config` iniciado pela tarefa (a conexão com o banco funcionou). |
+| **Estado da 8080 no teste** | Estava livre (a instância manual do Galdino não estava no ar), então não houve instância para trocar. O teste usou só leituras (GET). |
+| **Ainda NÃO testado** | O **disparo ao entrar no Windows** (o Galdino testa ao reiniciar); o **reinício automático após falha** do Agendador; o **`-Remover`**; o **`-Parar` com a tarefa real** (só foi testado com o jar de mentira); e a **atualização do pacote com a tarefa instalada** (`-Parar`, `gerar-pacote.ps1`, `-Iniciar`). |
+| Fora do teste real | As demonstrações das portas 8081 e 8082 e o cluster temporário não foram tocados. Os testes com o jar de mentira usaram a porta 18080 e uma pasta temporária. |
 
 ---
 
@@ -98,7 +101,7 @@ Para subir agora, com o `.jar` antigo parado: `-Iniciar`. Para testar de verdade
 - **Backup automático** (atualização futura): depende de o Galdino decidir onde guardar e a frequência. Hoje o backup é manual (README 5.9).
 - **Etapa 05C, ícones do app (PWA, item A6):** dependem das imagens finais do Galdino; não bloqueiam a 1.0. O troféu continua o do protótipo.
 - **Os 15 itens `Verificar` da 03B:** continuam assim até o Galdino listar os que testou.
-- **Instalação e teste real do início automático:** o Galdino instala depois de ler o script e confere o reinício e a ordem de atualização (`-Parar`, `gerar-pacote.ps1`, `-Iniciar`) por conta própria.
+- **Do início automático, ainda sem teste real:** o disparo ao entrar no Windows, o reinício automático após falha, o `-Remover` e a atualização do pacote com a tarefa instalada (`-Parar`, `gerar-pacote.ps1`, `-Iniciar`). O Galdino confere ao reiniciar o Windows e na próxima atualização.
 - **Faxina (Parte E):** nada trivial a corrigir. Achados, sem mudança:
   - Nenhum `TODO` nem `FIXME` no código nem nos documentos.
   - Nenhuma imagem sem uso em `frontend/src/arte`, `frontend/src/arte/loja` e `frontend/public` (todas importadas ou referenciadas); o `icone-trophy.svg` fica.
