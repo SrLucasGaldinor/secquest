@@ -45,6 +45,8 @@ PAINEL = (14, 20, 27)  # #0e141b, cor do painel no protótipo
 LIMITE_MEDIA = 4.0
 LIMITE_MAXIMO = 120
 BLOCOS_PERMITIDOS = {"VP8X", "ALPH", "VP8 "}
+RAIO_CONTORNO = 9   # espessura do contorno branco dos badges (px em 256); sai antes de achar o centro visual
+LIMITE_AJUSTE = 24  # limite do ajuste vertical do badge equipado (px em 256, cerca de 3 px de CSS a 33 px)
 
 FAMILIAS = {
     "reg": ("Registro", "#38d9f0"), "ofe": ("Ofensiva", "#fb923c"), "est": ("Estudo", "#38bdf8"),
@@ -92,6 +94,28 @@ def sobre_painel(rgba):
     rgb = rgba[..., :3].astype(np.float32)
     fundo = np.array(PAINEL, dtype=np.float32)
     return rgb * a + fundo * (1.0 - a)
+
+
+def erodir(mascara, raio):
+    h, w = mascara.shape
+    p = np.pad(mascara, raio, constant_values=False)
+    saida = np.ones_like(mascara)
+    for dy in range(-raio, raio + 1):
+        for dx in range(-raio, raio + 1):
+            saida &= p[raio + dy:raio + dy + h, raio + dx:raio + dx + w]
+    return saida
+
+
+def centro_visual_y(rgba):
+    """(centro da caixa visivel, centro de massa do miolo sem o contorno branco), em px da imagem."""
+    alfa = rgba[..., 3].astype(np.float32) / 255.0
+    ys, _ = np.where(alfa > 0.03)
+    caixa = (ys.min() + ys.max()) / 2.0
+    miolo = erodir(alfa > 0.5, RAIO_CONTORNO)
+    if not miolo.any():
+        return float(caixa), float(caixa)
+    massa = (miolo.sum(axis=1) * np.arange(miolo.shape[0])).sum() / miolo.sum()
+    return float(caixa), float(massa)
 
 
 def converter(origem, destino, tamanho_esperado):
@@ -158,6 +182,8 @@ def main():
             raise SystemExit("ERRO: falta %s" % origem)
         r = converter(origem, destino, 256)
         x0, y0, x1, y1 = r["bbox"]
+        cb, cm = centro_visual_y(r["rgba"])
+        aj = max(-LIMITE_AJUSTE, min(LIMITE_AJUSTE, -(cm - cb)))  # positivo desce, negativo sobe
         if max(x1 - x0 + 1, y1 - y0 + 1) > 240:
             falhas.append("%s: objeto maior que 240 px (%s)" % (b["id"], r["bbox"]))
         if r["diff_media"] > LIMITE_MEDIA or r["diff_max"] > LIMITE_MAXIMO:
@@ -172,6 +198,7 @@ def main():
             "origem_tem_c2pa": "caBX" in blocos_png(origem),
             "sha256_pixels_origem": r["sha256_pixels"],
             "largura": 256, "altura": 256, "caixa_visivel": r["bbox"],
+            "centro_caixa_y": round(cb, 1), "centro_visual_y": round(cm, 1), "ajuste_vertical_256": round(aj, 1),
             "webp": rel, "webp_bytes": tw, "sha256_webp": sha256_arquivo(destino),
             "diff_media_webp": round(r["diff_media"], 3), "diff_max_webp": round(r["diff_max"], 1),
         })
@@ -201,6 +228,13 @@ def main():
             "conquista": "52 (aviso), 56 (recentes), 64 (lista) px, border-radius 10 px; bloqueada: grayscale(1) brightness(0.55)",
             "badge_na_loja": "88x88 px, object-fit: contain",
             "badge_equipado": "width 30 px (nome do rank no painel e no resumo) e 38 px (perfil), height auto",
+            "badge_equipado_no_app": "width 33 px e 42 px, height auto, margem vertical -6,5 px e -8,4 px (a linha do rank mantem a altura do prototipo) e ajuste vertical por badge (ajuste_vertical_256)",
+        },
+        "ajuste_vertical_do_badge_equipado": {
+            "o_que_e": "Deslocamento vertical de cada badge para o peso visual do desenho cair no centro das maiusculas do titulo do rank (opcao B, escolhida pelo Galdino em 22/12/2026).",
+            "metodo": "ajuste = -(centro de massa do miolo - centro da caixa visivel). O miolo e a silhueta sem o contorno branco (erosao de " + str(RAIO_CONTORNO) + " px na imagem de 256 px). Limitado a +-" + str(LIMITE_AJUSTE) + ".",
+            "como_aplicar": "transform: translateY(ajuste_vertical_256 * largura_em_px / 256 px). Positivo desce, negativo sobe. transform nao altera o layout, entao a altura da linha do rank nao muda.",
+            "unidade": "px na imagem de 256 x 256",
         },
         "conquistas": itens_c,
         "badges": itens_b,
@@ -267,15 +301,18 @@ def pagina(itens_c, itens_b):
     linhas_eq = []
     for i in itens_b:
         w = e(i["webp"])
-        linhas_eq.append(
-            '<tr><td>%s</td>'
-            '<td><div class="rk" style="font-size:20px"><b>NOOB</b><img src="%s" style="width:30px;height:auto" alt=""></div></td>'
-            '<td><div class="rk" style="font-size:20px"><b>NOOB</b><img src="%s" style="width:30px;height:auto;margin:-5px 0" alt=""></div></td>'
-            '<td><div class="rk" style="font-size:20px"><b>NOOB</b><img src="%s" style="width:33px;height:auto;margin:-6.5px 0" alt=""></div></td>'
-            '<td><div class="rk" style="font-size:24px"><b>NOOB</b><img src="%s" style="width:38px;height:auto" alt=""></div></td>'
-            '<td><div class="rk" style="font-size:24px"><b>NOOB</b><img src="%s" style="width:38px;height:auto;margin:-6.35px 0" alt=""></div></td>'
-            '<td><div class="rk" style="font-size:24px"><b>NOOB</b><img src="%s" style="width:42px;height:auto;margin:-8.4px 0" alt=""></div></td>'
-            '</tr>' % (e(i["id"]), w, w, w, w, w, w))
+        aj = i["ajuste_vertical_256"]
+
+        def cel(fonte, largura, margem, com_ajuste):
+            tr = ";transform:translateY(%.2fpx)" % (aj * largura / 256.0) if com_ajuste else ""
+            mg = ";margin:%spx 0" % margem if margem else ""
+            return ('<td><div class="rk" style="font-size:%dpx"><b>NOOB</b><img src="%s" style="width:%dpx;height:auto%s%s" alt=""></div></td>'
+                    % (fonte, w, largura, mg, tr))
+
+        linhas_eq.append("<tr><td>%s<br><small>%+.1f px</small></td>%s%s%s%s%s%s</tr>" % (
+            e(i["id"]), aj * 33 / 256.0,
+            cel(20, 30, None, False), cel(20, 33, "-6.5", False), cel(20, 33, "-6.5", True),
+            cel(24, 38, None, False), cel(24, 42, "-8.4", False), cel(24, 42, "-8.4", True)))
     doc = """<!doctype html>
 <html lang="pt-BR"><head><meta charset="utf-8"><title>Conferência da arte final: conquistas e badges (Etapa 05B)</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -303,10 +340,10 @@ td:first-child{font-family:ui-monospace,Consolas,monospace;color:#8a97a8}
 <h2>2. Badges na Loja (88 por 88, object-fit contain)</h2>
 %s
 <h2>3. Badge equipado ao lado do nome do rank</h2>
-<p class="n">No protótipo o badge é <code>width: 30px; height: auto</code> (painel e resumo) e <code>width: 38px</code> (perfil). A arte antiga dos chapéus era larga (320 por 213); a nova é quadrada (256 por 256), então a linha do rank fica mais alta.
-Colunas: <b>literal</b> = CSS idêntico ao protótipo; <b>mesma linha</b> = largura igual, com margem vertical negativa para a linha não crescer; <b>mesmo tamanho</b> = largura 33 e 42 px, com margem negativa, para o chapéu parecer do mesmo tamanho que o antigo.
-A moldura tracejada mostra a altura da linha em cada caso.</p>
-<table><tr><th>id</th><th>30 px literal</th><th>30 px mesma linha</th><th>33 px mesmo tamanho</th><th>38 px literal</th><th>38 px mesma linha</th><th>42 px mesmo tamanho</th></tr>
+<p class="n">No protótipo o badge é <code>width: 30px; height: auto</code> (painel e resumo) e <code>width: 38px</code> (perfil). A arte antiga dos chapéus era larga (320 por 213); a nova é quadrada (256 por 256), então a linha do rank ficaria mais alta.
+Colunas: <b>literal</b> = CSS idêntico ao protótipo; <b>mesmo tamanho</b> = largura 33 e 42 px com margem vertical negativa (a linha mantém a altura do protótipo e o chapéu aparece do mesmo tamanho de antes); <b>com ajuste</b> = a anterior mais um pequeno deslocamento vertical por badge, calculado pelo peso do desenho, para ele cair no centro do título (opção B, escolhida em 22/12/2026).
+O número abaixo do id é o deslocamento em px de CSS a 33 px de largura (negativo sobe). A moldura tracejada mostra a altura da linha.</p>
+<table><tr><th>id</th><th>30 px literal</th><th>33 px mesmo tamanho</th><th>33 px com ajuste</th><th>38 px literal</th><th>42 px mesmo tamanho</th><th>42 px com ajuste</th></tr>
 %s</table>
 </body></html>
 """ % (len(itens_c), len(itens_b), "".join(sec_c), "".join(sec_b), "".join(linhas_eq))

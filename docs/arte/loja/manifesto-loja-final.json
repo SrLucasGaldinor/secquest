@@ -22,7 +22,14 @@
   "exibicao_no_prototipo": {
     "conquista": "52 (aviso), 56 (recentes), 64 (lista) px, border-radius 10 px; bloqueada: grayscale(1) brightness(0.55)",
     "badge_na_loja": "88x88 px, object-fit: contain",
-    "badge_equipado": "width 30 px (nome do rank no painel e no resumo) e 38 px (perfil), height auto"
+    "badge_equipado": "width 30 px (nome do rank no painel e no resumo) e 38 px (perfil), height auto",
+    "badge_equipado_no_app": "width 33 px e 42 px, height auto, margem vertical -6,5 px e -8,4 px (a linha do rank mantem a altura do prototipo) e ajuste vertical por badge (ajuste_vertical_256)"
+  },
+  "ajuste_vertical_do_badge_equipado": {
+    "o_que_e": "Deslocamento vertical de cada badge para o peso visual do desenho cair no centro das maiusculas do titulo do rank (opcao B, escolhida pelo Galdino em 22/12/2026).",
+    "metodo": "ajuste = -(centro de massa do miolo - centro da caixa visivel). O miolo e a silhueta sem o contorno branco (erosao de 9 px na imagem de 256 px). Limitado a +-24.",
+    "como_aplicar": "transform: translateY(ajuste_vertical_256 * largura_em_px / 256 px). Positivo desce, negativo sobe. transform nao altera o layout, entao a altura da linha do rank nao muda.",
+    "unidade": "px na imagem de 256 x 256"
   },
   "conquistas": [
     {
@@ -1245,6 +1252,9 @@
         243,
         209
       ],
+      "centro_caixa_y": 127.5,
+      "centro_visual_y": 135.4,
+      "ajuste_vertical_256": -7.9,
       "webp": "webp/badges/badge-green.webp",
       "webp_bytes": 8178,
       "sha256_webp": "f8b9d4739445e1d8c92546063a732995cd53d6790e5d322916a9b3229ead4063",
@@ -1269,6 +1279,9 @@
         243,
         209
       ],
+      "centro_caixa_y": 127.5,
+      "centro_visual_y": 135.7,
+      "ajuste_vertical_256": -8.2,
       "webp": "webp/badges/badge-blue.webp",
       "webp_bytes": 8470,
       "sha256_webp": "9139a8f311743081aee4b715bc0826df1a5e3fdd4351d2cf0aad900773734b73",
@@ -1293,6 +1306,9 @@
         243,
         209
       ],
+      "centro_caixa_y": 127.5,
+      "centro_visual_y": 135.8,
+      "ajuste_vertical_256": -8.3,
       "webp": "webp/badges/badge-white.webp",
       "webp_bytes": 7040,
       "sha256_webp": "db305295a15ee812c90ed3cb7a7803db6b190ce8bbbfae4e20997fdbd3349d1a",
@@ -1317,6 +1333,9 @@
         243,
         209
       ],
+      "centro_caixa_y": 127.0,
+      "centro_visual_y": 134.9,
+      "ajuste_vertical_256": -7.9,
       "webp": "webp/badges/badge-gray.webp",
       "webp_bytes": 7504,
       "sha256_webp": "a5af7d87cc7d00850943318df67e05bb2cb86fd559a4fce8f93712944e0fc725",
@@ -1341,6 +1360,9 @@
         243,
         209
       ],
+      "centro_caixa_y": 127.5,
+      "centro_visual_y": 135.4,
+      "ajuste_vertical_256": -7.9,
       "webp": "webp/badges/badge-red.webp",
       "webp_bytes": 8530,
       "sha256_webp": "9586ecb4cd9405314ac155f294459a750e399736f1850328bcf40596176a94f7",
@@ -1365,6 +1387,9 @@
         243,
         209
       ],
+      "centro_caixa_y": 127.5,
+      "centro_visual_y": 135.6,
+      "ajuste_vertical_256": -8.1,
       "webp": "webp/badges/badge-purple.webp",
       "webp_bytes": 8196,
       "sha256_webp": "f0b0b6b4b6bb990010378f7791736d6fa07ed3fa8c395f410648e6182f52ad77",
@@ -1389,6 +1414,9 @@
         243,
         209
       ],
+      "centro_caixa_y": 127.5,
+      "centro_visual_y": 135.4,
+      "ajuste_vertical_256": -7.9,
       "webp": "webp/badges/badge-black.webp",
       "webp_bytes": 7306,
       "sha256_webp": "b011d3f12bdc753c93a18a95baf0ea0b66fc7705b7919c2533ad9383120cf7b9",
@@ -1413,6 +1441,9 @@
         215,
         243
       ],
+      "centro_caixa_y": 127.5,
+      "centro_visual_y": 147.9,
+      "ajuste_vertical_256": -20.4,
       "webp": "webp/badges/badge-cadeado.webp",
       "webp_bytes": 6542,
       "sha256_webp": "1f96c5321956a0409fd98ee4018425d84a021321713fe600cb9722149a9feab9",
@@ -1437,6 +1468,9 @@
         237,
         243
       ],
+      "centro_caixa_y": 127.5,
+      "centro_visual_y": 120.2,
+      "ajuste_vertical_256": 7.3,
       "webp": "webp/badges/badge-chave.webp",
       "webp_bytes": 8530,
       "sha256_webp": "46f509113af2704212131b32ede9e476057527b11e0577f4bf121052c3cb9770",
@@ -1461,6 +1495,9 @@
         243,
         222
       ],
+      "centro_caixa_y": 127.0,
+      "centro_visual_y": 127.0,
+      "ajuste_vertical_256": -0.0,
       "webp": "webp/badges/badge-terminal.webp",
       "webp_bytes": 3806,
       "sha256_webp": "ec0be82bb01426a096dba32593f02b48be4d7d372a6e7b497707cf1510ebc1e0",
@@ -1485,6 +1522,9 @@
         243,
         243
       ],
+      "centro_caixa_y": 127.5,
+      "centro_visual_y": 131.9,
+      "ajuste_vertical_256": -4.4,
       "webp": "webp/badges/badge-pendrive.webp",
       "webp_bytes": 8968,
       "sha256_webp": "7fd51de7b6445db7110bfab84481b8455d2314765055f1048880b42201f419d5",
@@ -1509,6 +1549,9 @@
         228,
         243
       ],
+      "centro_caixa_y": 127.5,
+      "centro_visual_y": 122.1,
+      "ajuste_vertical_256": 5.4,
       "webp": "webp/badges/badge-escudo.webp",
       "webp_bytes": 9470,
       "sha256_webp": "621b9e978f51137139baf6565031495a4c265004dbf6f3c338b98d9e19438fde",
@@ -1533,6 +1576,9 @@
         243,
         239
       ],
+      "centro_caixa_y": 127.5,
+      "centro_visual_y": 137.4,
+      "ajuste_vertical_256": -9.9,
       "webp": "webp/badges/badge-bug.webp",
       "webp_bytes": 12958,
       "sha256_webp": "f98baad272971b63bb96e892428a6fbcf498d276908ae4e465caac94f8db256a",
@@ -1557,6 +1603,9 @@
         243,
         242
       ],
+      "centro_caixa_y": 127.0,
+      "centro_visual_y": 155.8,
+      "ajuste_vertical_256": -24,
       "webp": "webp/badges/badge-firewall.webp",
       "webp_bytes": 8246,
       "sha256_webp": "bc9b8d12554c9010d4fcb9953719dc437b61c424bcfb5f637fd661bc9b30e2e6",
@@ -1581,6 +1630,9 @@
         243,
         243
       ],
+      "centro_caixa_y": 127.5,
+      "centro_visual_y": 127.2,
+      "ajuste_vertical_256": 0.3,
       "webp": "webp/badges/badge-digital.webp",
       "webp_bytes": 11824,
       "sha256_webp": "eca39d6a4ef9d8e690a286edf397b9339ec40afc0eb6ffa43d488008afdf1139",
@@ -1605,6 +1657,9 @@
         237,
         243
       ],
+      "centro_caixa_y": 127.5,
+      "centro_visual_y": 116.1,
+      "ajuste_vertical_256": 11.4,
       "webp": "webp/badges/badge-wifi.webp",
       "webp_bytes": 14176,
       "sha256_webp": "481488f7dc1cdb0c999e7d5e3e25db5303340a6b6ff4624c5ec962206ffcfc48",
@@ -1629,6 +1684,9 @@
         243,
         243
       ],
+      "centro_caixa_y": 127.5,
+      "centro_visual_y": 127.5,
+      "ajuste_vertical_256": -0.0,
       "webp": "webp/badges/badge-placa.webp",
       "webp_bytes": 11356,
       "sha256_webp": "4106855d131fa2e2bc60c3bc4870aad0d6d9e9ce241902d2c3f0db5ddbfa77fe",
@@ -1653,6 +1711,9 @@
         231,
         243
       ],
+      "centro_caixa_y": 127.5,
+      "centro_visual_y": 126.7,
+      "ajuste_vertical_256": 0.8,
       "webp": "webp/badges/badge-servidor.webp",
       "webp_bytes": 7708,
       "sha256_webp": "ee2e37c0a8bb1b54425f9ecb20eb7732a48b0a57cf32a2123ebad8aaf593f16d",
@@ -1677,6 +1738,9 @@
         232,
         243
       ],
+      "centro_caixa_y": 127.5,
+      "centro_visual_y": 114.0,
+      "ajuste_vertical_256": 13.5,
       "webp": "webp/badges/badge-ctf.webp",
       "webp_bytes": 10460,
       "sha256_webp": "345c91fc655956a513d77893a5a441a95a62a8415ff000b79308d735582f83b0",
@@ -1701,6 +1765,9 @@
         231,
         243
       ],
+      "centro_caixa_y": 127.5,
+      "centro_visual_y": 125.5,
+      "ajuste_vertical_256": 2.0,
       "webp": "webp/badges/badge-honeypot.webp",
       "webp_bytes": 11750,
       "sha256_webp": "1f62617a1e81226da2faa06bb9af16c495e11adf7fcbdde52f89ec376190e292",
@@ -1725,6 +1792,9 @@
         243,
         223
       ],
+      "centro_caixa_y": 127.0,
+      "centro_visual_y": 112.5,
+      "ajuste_vertical_256": 14.5,
       "webp": "webp/badges/badge-osint.webp",
       "webp_bytes": 10884,
       "sha256_webp": "789320e5821f2d4fd054ad9d9940f5196bd7cf6abdad97dcc131ca071f7c775f",
@@ -1749,6 +1819,9 @@
         243,
         243
       ],
+      "centro_caixa_y": 127.5,
+      "centro_visual_y": 127.7,
+      "ajuste_vertical_256": -0.2,
       "webp": "webp/badges/badge-radar.webp",
       "webp_bytes": 13528,
       "sha256_webp": "33021741a57bec2a6d04fdf8153ec7750358ca1ab55d377e02d6933b5c255a47",
@@ -1773,6 +1846,9 @@
         243,
         241
       ],
+      "centro_caixa_y": 127.0,
+      "centro_visual_y": 127.3,
+      "ajuste_vertical_256": -0.3,
       "webp": "webp/badges/badge-cripto.webp",
       "webp_bytes": 12238,
       "sha256_webp": "9b09712b616337196cdeebf4a414bb565ec84cdf3b2853c1e242bd3c858868bd",
@@ -1797,6 +1873,9 @@
         239,
         244
       ],
+      "centro_caixa_y": 127.0,
+      "centro_visual_y": 127.6,
+      "ajuste_vertical_256": -0.6,
       "webp": "webp/badges/badge-cofre.webp",
       "webp_bytes": 9638,
       "sha256_webp": "bf7c639f10feb8d11bfa28954b048e93f7f88290f431958e5efb54f857f76a66",
@@ -1821,6 +1900,9 @@
         240,
         244
       ],
+      "centro_caixa_y": 127.5,
+      "centro_visual_y": 121.0,
+      "ajuste_vertical_256": 6.5,
       "webp": "webp/badges/badge-caveira.webp",
       "webp_bytes": 12104,
       "sha256_webp": "b4a6c3e5151d443b0a89722c08b58da11203242889a39793a6d3586e5b259fd9",
@@ -1845,6 +1927,9 @@
         242,
         244
       ],
+      "centro_caixa_y": 127.5,
+      "centro_visual_y": 131.5,
+      "ajuste_vertical_256": -4.0,
       "webp": "webp/badges/badge-troia.webp",
       "webp_bytes": 14306,
       "sha256_webp": "50233f2208779edb43ea486bf4817bcb5aee506317aca7492b0c25d0f96b066d",
@@ -1869,6 +1954,9 @@
         244,
         242
       ],
+      "centro_caixa_y": 127.5,
+      "centro_visual_y": 113.7,
+      "ajuste_vertical_256": 13.8,
       "webp": "webp/badges/badge-chuva.webp",
       "webp_bytes": 9500,
       "sha256_webp": "2215105c9cc2207b3505b767f949e59751f9305729bdb55dde0521f34309ea06",
@@ -1893,6 +1981,9 @@
         240,
         244
       ],
+      "centro_caixa_y": 127.5,
+      "centro_visual_y": 123.3,
+      "ajuste_vertical_256": 4.2,
       "webp": "webp/badges/badge-mascara.webp",
       "webp_bytes": 10850,
       "sha256_webp": "2c963c481e137dafbb19d0dad6c944d5fef91dd92df54d4fd664ee171ad32f23",
@@ -1917,6 +2008,9 @@
         238,
         243
       ],
+      "centro_caixa_y": 127.0,
+      "centro_visual_y": 134.8,
+      "ajuste_vertical_256": -7.8,
       "webp": "webp/badges/badge-dragao.webp",
       "webp_bytes": 16866,
       "sha256_webp": "893a097d694a291ccf9d3f8a37cf3a1c112cd178e09cbec5d4fd7942d6634201",
@@ -1941,6 +2035,9 @@
         237,
         244
       ],
+      "centro_caixa_y": 127.5,
+      "centro_visual_y": 149.0,
+      "ajuste_vertical_256": -21.5,
       "webp": "webp/badges/badge-root.webp",
       "webp_bytes": 9040,
       "sha256_webp": "b83c8407debc1d77bbc3ec07b06a528643055380fcf7ccbc6414966f8c90b178",
@@ -1965,6 +2062,9 @@
         233,
         244
       ],
+      "centro_caixa_y": 127.5,
+      "centro_visual_y": 144.1,
+      "ajuste_vertical_256": -16.6,
       "webp": "webp/badges/badge-bomba.webp",
       "webp_bytes": 13064,
       "sha256_webp": "5392968e46dee7810e531485be5e087ee20ea99f2cd33bbe85bcc0c826a0114e",
