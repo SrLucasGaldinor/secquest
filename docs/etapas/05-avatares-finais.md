@@ -106,13 +106,13 @@ O script converte `png/avatar-NN.png` (400×400 RGBA) em `webp/avatar-NN.webp` (
 - **Não conferido visualmente:** os avatares dentro do app real, no PC e no celular (tela inicial, Loja e Perfil, depois de atualizar o PWA). Esta etapa não fez esse registro; a página de conferência usa os mesmos arquivos e os mesmos tamanhos, mas não é o app.
 - **Etapa 05B:** as 24 conquistas e os 24 badges com imagem provisória e os ícones do PWA (A6). As imagens finais ainda não existem; são do Galdino.
 - **Banco real:** nada desta etapa foi gravado nele.
-- **Etapa 06:** quiz e trilha.
+- **Atualização futura:** quiz e trilha.
 
 ---
 
 ## 7. Próxima etapa
 
-**Etapa 05B:** as 24 conquistas, os 24 badges e os ícones do PWA, quando as imagens estiverem prontas. Depois, a **Etapa 06**: quiz e trilha.
+**Etapa 05B:** as 24 conquistas, os 24 badges e os ícones do PWA, quando as imagens estiverem prontas. Depois, uma **atualização futura**: quiz e trilha.
 
 ---
 

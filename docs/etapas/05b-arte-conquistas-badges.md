@@ -141,13 +141,13 @@ Sem o ajuste por badge (só com tamanho e margem), o cadeado ficava até 3,5 px 
 - **Etapa 05C:** os ícones do app (PWA, A6). As imagens finais ainda não existem; são do Galdino.
 - **`gerar-pacote.ps1`:** o `npm ci` dele ficou travado por um `npm run dev` aberto que não era desta etapa. Repeti os passos à mão (lint, build e `mvnw -Pempacotar clean package`) e conferi o jar.
 - **Banco real:** nada desta etapa foi gravado nele.
-- **Etapa 06:** quiz e trilha.
+- **Atualização futura:** quiz e trilha.
 
 ---
 
 ## 7. Próxima etapa
 
-**Etapa 05C:** os ícones do app (PWA), quando as imagens estiverem prontas (e, se o Galdino quiser, um troféu novo). Depois, a **Etapa 06**: quiz e trilha.
+**Etapa 05C:** os ícones do app (PWA), quando as imagens estiverem prontas (e, se o Galdino quiser, um troféu novo). Depois, a **Etapa 07** (fechamento da versão 1.0) e, numa atualização futura, quiz e trilha.
 
 ---
 

@@ -29,9 +29,20 @@
 | 03B   | Fidelidade ao protótipo (telas e regras) | Concluída (conferência de ações que gravam dados pendente) | [03b-fidelidade.md](docs/etapas/03b-fidelidade.md) |
 | 04    | Missões do dia, circuitos, Loja e 50 conquistas | Concluída | [04-missoes-loja-conquistas.md](docs/etapas/04-missoes-loja-conquistas.md) |
 | 05    | Avatares finais (20 WebP, um por rank) | Concluída | [05-avatares-finais.md](docs/etapas/05-avatares-finais.md) |
-| 05B   | Arte final de 50 conquistas e 31 badges (WebP) | Concluída | [05b-arte-conquistas-badges.md](docs/etapas/05b-arte-conquistas-badges.md) |
+| 05B   | Arte final de 50 conquistas, 31 badges e 2 bônus de XP (WebP) | Concluída | [05b-arte-conquistas-badges.md](docs/etapas/05b-arte-conquistas-badges.md) |
+| 07    | Fechamento do SecQuest 1.0: uso diário e início automático com o Windows | Em conferência (a instalação do início automático é do Galdino) | [07-fechamento.md](docs/etapas/07-fechamento.md) |
 
-O inventário de itens do protótipo e o status de cada um estão em [paridade-prototipo.md](docs/paridade-prototipo.md). A próxima é a Etapa 05C (ícones do PWA, quando as imagens estiverem prontas), depois a 06 (quiz e trilha).
+O inventário de itens do protótipo e o status de cada um estão em [paridade-prototipo.md](docs/paridade-prototipo.md). **A versão 1.0 é a Etapa 07**: o app já faz tudo o que é preciso para o uso diário (registro de atividades com cronômetro, missões do dia, ofensiva e bloqueio semanal, circuitos, Loja com badges e bônus de XP, 50 conquistas, 20 avatares e ranks, no PC e no celular). O número 06 fica reservado para o quiz e a trilha, que entram numa atualização futura; por isso a 1.0 é a Etapa 07.
+
+### Fora da 1.0 / Futuro
+
+| Item | Do que depende |
+| ---- | -------------- |
+| Etapa 05C: ícones do app (PWA, item A6 da matriz) | Das imagens finais, que são do Galdino. Não bloqueia a 1.0. |
+| Atualização futura: quiz e trilha de aprendizado | De o Galdino decidir o conteúdo e o formato. Hoje não há tela, botão nem texto que prometa essas funções. |
+| Atualização futura: aviso diário (notificação) | De o Galdino decidir horário e canal do aviso. |
+| Atualização futura: servidor próprio (notebook) | De o Galdino preparar o equipamento. Hoje o app roda no PC dele. |
+| Atualização futura: backup automático | De o Galdino decidir onde guardar e com que frequência. Hoje o backup é manual (seção 5.9). |
 
 **Avatares:** os 20 WebP que o app usa ficam em `frontend/src/arte/` (`avatar-01.webp` a `avatar-20.webp`). O manifesto com o SHA-256, os scripts que os geram e a prévia ficam em `docs/arte/avatares/`. Os PNG mestres **não** vão ao Git: ficam fora do repositório, em `referencia\avatares\png\`.
 
@@ -54,7 +65,7 @@ secquest/
   backend/       Spring Boot
   backend/config/  Configuração local do banco (o arquivo real não é versionado)
   frontend/      React + Vite + TypeScript (PWA)
-  scripts/       gerar-pacote.ps1 (gera o .jar completo)
+  scripts/       gerar-pacote.ps1 (gera o .jar completo) e inicio-automatico.ps1 (início com o Windows)
   docs/etapas/   Documentação de cada etapa
   docs/arte/     Manifesto, scripts e prévias dos avatares e das conquistas e badges (os PNG mestres ficam fora)
 ```
@@ -181,7 +192,7 @@ Na raiz do projeto:
 
 O script roda `npm ci`, lint, build e `mvnw -Pempacotar clean package`, e confere que o jar tem a tela e não tem `application-local.properties`.
 
-> **Antes de subir o pacote da Etapa 04 no banco real, faça o backup (seção 5.9).** As migrações V5 a V8 rodam uma vez, na primeira subida, e o histórico já existente vira saldo de circuitos e conquistas (sem avisos).
+> **Para atualizar um app que já está em uso, siga a ordem da seção 5.11:** o `.jar` em execução precisa ser parado antes de gerar o pacote.
 
 Para subir:
 
@@ -207,6 +218,8 @@ Com o Tailscale ligado no celular, abrir o endereço acima (com `https://` e `:8
 
 ### 5.9 Backup manual do banco
 
+As migrações V1 a V8 já estão aplicadas no banco real. Em atualizações que tragam migração nova, o backup antes continua sendo o procedimento seguro (passo 2 da seção 5.11).
+
 O backup contém todos os estudos; guarde-o fora do repositório (por exemplo `C:\Users\Test_\backups-secquest\`), que nunca entra no Git. O `pg_dump` pede a senha; não a coloque em comando nem em arquivo.
 
 ```powershell
@@ -221,7 +234,7 @@ Restauração em um banco novo (criado antes com `CREATE DATABASE secquest_resta
 
 ### 5.10 Atualizar o app instalado (PWA)
 
-Depois de gerar um pacote novo e reiniciar o `.jar`:
+Depois de gerar um pacote novo e subir o `.jar` (passo 5 da seção 5.11):
 
 1. Fechar o app instalado e abrir de novo. Pode ser preciso abrir duas vezes: a primeira baixa a versão nova, a segunda a mostra.
 2. Se ainda aparecer a tela antiga, usar **Forçar parada** nas informações do app e abrir de novo.
@@ -229,6 +242,55 @@ Depois de gerar um pacote novo e reiniciar o `.jar`:
 **Defeito corrigido na 03B:** dentro de um `.jar` todo arquivo tem a data de 1980; o servidor respondia "não mudou" para o `sw.js` novo e o app instalado não atualizava. Agora a tela é revalidada pelo conteúdo (ETag, sem `Last-Modified`), com teste de regressão. Detalhes em [03b-fidelidade.md](docs/etapas/03b-fidelidade.md), seção 5.4.
 
 Detalhes e verificações em [03-publicacao-android.md](docs/etapas/03-publicacao-android.md).
+
+### 5.11 Uso diário: subir, parar e atualizar
+
+**Subir** (na pasta `backend`, onde fica `config\application-local.properties`):
+
+```powershell
+cd backend
+java -jar target\secquest-backend-0.1.0.jar
+```
+
+Abrir `http://localhost:8080/`. O acesso pelo celular (5.7) continua guardado no Tailscale; confira com `tailscale serve status`. Para o app subir sozinho ao entrar no Windows, veja a seção 5.12.
+
+**Parar:** `Ctrl+C` na janela onde o `.jar` foi iniciado. Se não souber qual janela é, ache o processo que está na porta 8080 e pare **pelo identificador**, nunca pelo nome (`-Name java` pararia qualquer Java):
+
+```powershell
+Get-NetTCPConnection -State Listen -LocalPort 8080 | Select-Object OwningProcess
+Get-Process -Id <PID>     # conferir que é o java do SecQuest
+Stop-Process -Id <PID>
+```
+
+**Atualizar o app (a ordem correta, escrita só aqui).** No Windows um `.jar` em execução fica travado e não pode ser sobrescrito; o `gerar-pacote.ps1` apaga e recria `backend\target`, então falha se o app estiver no ar. Por isso:
+
+1. **Parar o app** (acima; se o início automático estiver instalado, `.\scripts\inicio-automatico.ps1 -Parar`). Se houver um `npm run dev` aberto, feche também: ele trava arquivos que o `npm ci` precisa trocar.
+2. **Backup**, se a atualização trouxer migração nova (seção 5.9). As migrações V1 a V8 já estão no banco real; sem migração nova, o backup antes não é obrigatório, mas continua sendo o procedimento seguro.
+3. **Gerar o pacote:** `.\scripts\gerar-pacote.ps1` (seção 5.6).
+4. **Subir de novo** (comando acima; com o início automático, `.\scripts\inicio-automatico.ps1 -Iniciar`).
+5. **Atualizar o app no celular** (seção 5.10).
+
+**Backup e restauração:** seção 5.9. Os comandos dela foram testados em cluster temporário na Etapa 03 ([03-publicacao-android.md](docs/etapas/03-publicacao-android.md)).
+
+### 5.12 Início automático com o Windows (opcional)
+
+O script `scripts\inicio-automatico.ps1` usa o Agendador de Tarefas do Windows. A tarefa se chama `SecQuest`, é do seu usuário, dispara ao entrar no Windows e **não precisa de administrador** (se o Windows exigir, o script para e avisa, sem contornar). Ela roda `java -jar backend\target\secquest-backend-0.1.0.jar` com a pasta de trabalho `backend`, janela oculta e o caminho completo do `java.exe` resolvido na hora da instalação. A configuração do banco vem do mesmo mecanismo de hoje (`backend\config\application-local.properties`, fora do Git); **a tarefa não guarda senha**, nem na linha de comando nem em variável de ambiente.
+
+| Comando (na raiz do projeto) | O que faz |
+| ---------------------------- | --------- |
+| `.\scripts\inicio-automatico.ps1 -Instalar` | Cria a tarefa. Não inicia nada. |
+| `.\scripts\inicio-automatico.ps1 -Status` | Só lê: mostra a tarefa, quem está na porta 8080, os logs, o jar e o java. |
+| `.\scripts\inicio-automatico.ps1 -Iniciar` | Inicia a tarefa agora. Se a 8080 já estiver ocupada, avisa e não faz nada. |
+| `.\scripts\inicio-automatico.ps1 -Parar` | Encerra só o app que a tarefa iniciou, pelo identificador do processo. |
+| `.\scripts\inicio-automatico.ps1 -Remover` | Apaga a tarefa. Não apaga jar, banco nem logs. |
+
+- **Log:** `%LOCALAPPDATA%\SecQuest\logs\secquest.log` (fora do repositório). A cada início, o log anterior vira `secquest.anterior.log`; só esses dois ficam.
+- **Se o app cair:** o Agendador tenta de novo até 3 vezes, com 1 minuto de intervalo. Depois disso, para: veja o log.
+- **Atualizar o pacote com a tarefa instalada:** `-Parar`, depois `.\scripts\gerar-pacote.ps1`, depois `-Iniciar` (a mesma ordem da seção 5.11).
+- **Como saber que deu certo:** `-Status` mostra a tarefa `Ready` ou `Running`, a porta 8080 "ocupada pelo app iniciado pela tarefa" e o `secquest.log` com a linha de início do Spring Boot; `http://localhost:8080/api/saude` responde.
+- **Não mexe no Tailscale:** o `tailscale serve --bg` já fica guardado no Tailscale. Nunca use `tailscale funnel` nem `tailscale serve reset`.
+
+> **O que foi testado:** a sintaxe do script, o `-Status` e a lógica de início, log e parada com um jar de mentira numa porta de teste (código de saída repassado, rotação do log, PID, `-Parar` só pelo PID, recusa quando a porta está ocupada). **A instalação da tarefa e o `-Iniciar` real não foram executados**: a primeira instalação é sua, depois de ler o script.
 
 ---
 

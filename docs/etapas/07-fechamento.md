@@ -1,0 +1,125 @@
+# Relatório Técnico — Etapa 07: Fechamento do SecQuest 1.0 (uso diário)
+
+---
+
+## Identificação
+
+| Campo                 | Informação                                                    |
+| --------------------- | ------------------------------------------------------------- |
+| **Título do Projeto** | SecQuest — fechamento da versão 1.0 para uso diário            |
+| **Data de Execução**  | 22 de Dezembro de 2026                                        |
+| **Responsável**       | Galdino                                                       |
+| **Ambiente**          | Windows 11, JDK 21, PowerShell 5.1 e Agendador de Tarefas do Windows |
+| **Status**            | Em conferência. O Galdino conferiu a 05B no app real (PC e celular) e está registrado; o início automático foi preparado e testado só em parte (ver seção 4), e a instalação é dele |
+
+---
+
+## 1. Objetivo
+
+> Deixar o app pronto para o uso diário com o que já existe, registrar a conferência no app real, corrigir o roteiro de uso do README e preparar o início automático com o Windows. Esta etapa não tem migração, não muda o backend nem o frontend e não toca no banco.
+
+**Escopo da 1.0:** registro de atividades com cronômetro, missões do dia, ofensiva e bloqueio semanal, circuitos, Loja (badges e bônus de XP), 50 conquistas, 20 avatares e ranks, e uso no PC e no celular. Ficam **fora** de propósito (seção 6): quiz, trilha de aprendizado, aviso diário, servidor próprio e backup automático. Não há tela, botão nem texto que prometa essas funções.
+
+---
+
+## 2. O que foi implementado
+
+| Onde | O que mudou |
+| ---- | ----------- |
+| `docs/etapas/05b-arte-conquistas-badges.md` e `docs/paridade-prototipo.md` | A conferência da 05B no app real (PC e celular, PWA atualizado, 22/12/2026: correto, sem problemas) substituiu o "não conferido". Nota nova **V6** na matriz. |
+| `docs/paridade-prototipo.md` | Os 15 itens `Verificar` da 03B **continuam `Verificar`**: o Galdino respondeu "sim" sem listar os códigos. A contagem por status não mudou (Igual 75, Verificar 15, Fora 3, A6 pendente na 05C, Divergente 0, Falta 0). |
+| `README.md` | Linha da Etapa 07 na tabela; parágrafo da 1.0 e seção **Fora da 1.0 / Futuro** (cada item com o que o destrava); explicação de que o número 06 fica reservado para o quiz e a trilha; seção **5.11** (subir, parar e atualizar, com a ordem correta escrita uma vez); seção **5.12** (início automático); aviso do backup da Etapa 04 reescrito. |
+| `docs/etapas/04`, `05` e `05b` | "Etapa 06: quiz e trilha" virou "atualização futura: quiz e trilha". Nenhuma etapa foi renumerada e nenhuma tag foi mexida. |
+| `scripts/inicio-automatico.ps1` | Script novo, com as ações `-Instalar`, `-Remover`, `-Status`, `-Iniciar` e `-Parar` (e `-Executar`, de uso interno, que a tarefa chama). |
+
+**O script de início automático:**
+
+- **Tarefa `SecQuest`**, do seu usuário, disparada ao entrar no Windows, **sem administrador** (`RunLevel Limited`). Se o Windows exigir administrador, o script para, mostra o erro e **não tenta contornar** (código de saída 3).
+- **Ação:** a tarefa roda o PowerShell oculto com `inicio-automatico.ps1 -Executar -Java "<caminho completo do java.exe>"`; o caminho é resolvido na hora de instalar (`JAVA_HOME` ou `java.exe` do PATH), porque o Agendador não herda o PATH do mesmo jeito. O `-Executar` roda `java -jar backend\target\secquest-backend-<versão>.jar` com a pasta de trabalho `backend`, que é de onde o Spring Boot já lê `config\application-local.properties`. **A tarefa não tem senha** (nem na linha de comando, nem em variável de ambiente).
+- **Log fora do repositório:** `%LOCALAPPDATA%\SecQuest\logs\secquest.log`; a cada início o anterior vira `secquest.anterior.log` (só esses dois).
+- **Reinício:** até 3 tentativas, com 1 minuto de intervalo (a intenção é o Agendador reiniciar quando o `-Executar` termina com código diferente de 0, que é o código de saída do java; esse comportamento do Agendador **não foi testado** nesta etapa).
+- **Uma instância só:** se a 8080 estiver ocupada, o `-Executar` e o `-Iniciar` avisam e não fazem nada; a tarefa também não aceita duas execuções ao mesmo tempo (`MultipleInstances IgnoreNew`).
+- **`-Parar` só pelo identificador:** o `-Executar` grava o PID do java em `%LOCALAPPDATA%\SecQuest\secquest.pid`. O `-Parar` confere que o PID existe e que a linha de comando tem o jar do SecQuest, para a tarefa (para o Agendador não contar como falha e reiniciar) e depois encerra esse PID. O que estiver na 8080 e **não** tiver sido iniciado pela tarefa não é tocado. Não há `Stop-Process -Name` nem `taskkill /IM`.
+- **Tailscale:** o script não o toca; o `tailscale serve --bg` já fica guardado nele.
+
+---
+
+## 3. Como rodar
+
+O roteiro completo (subir, parar, a ordem correta para atualizar e o início automático) está no **README, seções 5.11 e 5.12**. Ele fica escrito só lá.
+
+Resumo para instalar o início automático (depois de ler o script):
+
+```powershell
+.\scripts\inicio-automatico.ps1 -Status      # só lê
+.\scripts\inicio-automatico.ps1 -Instalar    # cria a tarefa, não inicia nada
+.\scripts\inicio-automatico.ps1 -Status      # tarefa "Ready", porta livre
+```
+
+Para subir agora, com o `.jar` antigo parado: `-Iniciar`. Para testar de verdade: saia do Windows e entre de novo, ou reinicie.
+
+---
+
+## 4. Como testar
+
+| Verificação | Resultado |
+| ----------- | --------- |
+| Sintaxe de `inicio-automatico.ps1` (analisador do PowerShell) | Sem erros. |
+| `-Status` | Sem tarefa instalada, mostra "não instalada", a porta, os caminhos dos logs, o jar e o java. Só lê. |
+| `-Executar` com um jar de mentira (JDK 21, porta de teste 18080, pasta de dados em área temporária) | Saída padrão e saída de erro caem no mesmo `secquest.log`; o código de saída do java (3) volta como código do script; na segunda execução o log vira `secquest.anterior.log`; o PID é gravado e apagado no fim. |
+| `-Parar` com o jar de mentira em execução | Encerrou o java pelo PID gravado; o PID gravado era do `java.exe` (um primeiro teste pegou o `conhost` filho do `cmd`, e isso foi corrigido). O processo e o arquivo de PID sumiram. Sem PID da tarefa, não para nada. |
+| Porta ocupada (servidor de teste na 18080) | `-Executar` e `-Iniciar` avisam e não sobem outra instância (código 0). |
+| **Não testado** | `-Instalar`, `-Remover`, `-Iniciar` com a tarefa real e o reinício por falha do Agendador. A instalação é do Galdino; por isso o resultado de `Register-ScheduledTask` sem administrador ainda não foi visto. |
+| Nada tocou na instância real nem no banco real | Os testes usaram um jar de mentira, a porta 18080 e uma pasta temporária. As demonstrações das portas 8081 e 8082 e o cluster temporário ficaram como estavam. |
+
+---
+
+## 5. Decisões tomadas
+
+| # | Decisão |
+| - | ------- |
+| 1 | **A 1.0 é a Etapa 07.** O número 06 fica reservado para o quiz e a trilha; as menções antigas a "Etapa 06" nos documentos viraram "atualização futura". |
+| 2 | **Ficam fora da 1.0, de propósito:** quiz, trilha, aviso diário, servidor próprio, backup automático e os ícones do app (05C). Nada disso foi implementado e nenhuma tela promete essas funções. |
+| 3 | **Só se documenta o que foi conferido.** Os 15 itens `Verificar` da 03B ficam como estão até o Galdino listar os testados. |
+| 4 | **A ordem para atualizar o app fica escrita uma vez** (README 5.11); as outras seções apontam para ela. |
+| 5 | **O aviso de backup da Etapa 04 foi reescrito:** V1 a V8 já estão no banco real; em atualizações com migração nova, o backup antes continua sendo o procedimento seguro. |
+| 6 | **Agendador de Tarefas, não serviço do Windows.** Uma tarefa ao entrar no Windows roda como o próprio usuário, sem administrador. |
+| 7 | **O script de início chama a si mesmo (`-Executar`)** para poder guardar o log, girar o log anterior e anotar o PID, o que uma ação simples do Agendador (`java -jar`) não faz. |
+| 8 | **Log fora do repositório** e só os dois últimos; **sem senha na tarefa**: a configuração do banco continua no arquivo não versionado de `backend\config`. |
+| 9 | **Reinício limitado** a 3 tentativas com 1 minuto de intervalo, e só quando o app sai com erro. |
+
+---
+
+## 6. O que ficou de fora
+
+- **Quiz e trilha de aprendizado** (atualização futura): dependem de o Galdino decidir conteúdo e formato.
+- **Aviso diário (notificação)** (atualização futura): depende de o Galdino decidir horário e canal.
+- **Servidor próprio (notebook)** (atualização futura): depende de o Galdino preparar o equipamento.
+- **Backup automático** (atualização futura): depende de o Galdino decidir onde guardar e a frequência. Hoje o backup é manual (README 5.9).
+- **Etapa 05C, ícones do app (PWA, item A6):** dependem das imagens finais do Galdino; não bloqueiam a 1.0. O troféu continua o do protótipo.
+- **Os 15 itens `Verificar` da 03B:** continuam assim até o Galdino listar os que testou.
+- **Instalação e teste real do início automático:** o Galdino instala depois de ler o script e confere o reinício e a ordem de atualização (`-Parar`, `gerar-pacote.ps1`, `-Iniciar`) por conta própria.
+- **Faxina (Parte E):** nada trivial a corrigir. Achados, sem mudança:
+  - Nenhum `TODO` nem `FIXME` no código nem nos documentos.
+  - Nenhuma imagem sem uso em `frontend/src/arte`, `frontend/src/arte/loja` e `frontend/public` (todas importadas ou referenciadas); o `icone-trophy.svg` fica.
+  - As 289 classes de `index.css` estão em uso (as que parecem sem uso, como `cat-*`, `t40` e `t48`, são montadas no código).
+  - As menções a "provisório" que sobram são história correta dos documentos das Etapas 05 e 05B e do item A4 da matriz ("arte provisória do protótipo"). A linha 158 do documento da Etapa 04 fala de planos de arte final da época; é história e não foi alterada.
+
+---
+
+## 7. Próxima etapa
+
+**Etapa 05C:** os ícones do app (PWA), quando o Galdino entregar as imagens. Depois, as atualizações futuras que ele decidir: quiz e trilha, aviso diário, servidor próprio e backup automático. A tag `etapa-07` só será criada depois da conferência do Galdino.
+
+---
+
+## Conceitos para revisar
+
+1. **Agendador de Tarefas contra serviço do Windows.** Um serviço roda sem usuário logado, desde a inicialização do Windows, e precisa de instalação com administrador e de um programa que fale o protocolo de serviços do Windows (um `java -jar` comum não fala). Uma tarefa do Agendador é mais simples: ao entrar, roda um programa comum como o seu usuário, sem administrador. O custo é que só sobe depois do logon. É parecido com a diferença entre um servidor de aplicação em Java instalado como daemon e um `main` que você dispara no início da sessão.
+2. **Por que o Windows trava um `.jar` em execução e o Linux não.** O Windows abre o arquivo com bloqueio de compartilhamento: enquanto a JVM mantém o `.jar` aberto (ela o lê por demanda, via `ClassLoader`), nenhum outro processo consegue apagar ou sobrescrever o arquivo. No Linux, o nome do arquivo e o conteúdo são coisas separadas: apagar ou substituir o arquivo só remove o nome, e o processo que o tinha aberto continua lendo o conteúdo antigo. Por isso, no Windows, a ordem é parar, gerar e subir de novo.
+3. **Log fora do repositório e tarefa sem senha.** O log contém caminhos, nomes de máquina e, às vezes, trechos de erro com dados; um `git add .` distraído o levaria ao Git, e um segredo ou um dado pessoal enviado ao GitHub não se recolhe. O mesmo vale para a senha: se ela estivesse na linha de comando da tarefa, apareceria na lista de processos e no Agendador; se estivesse em variável de ambiente da tarefa, ficaria guardada na definição dela. Mantendo-a só no `application-local.properties`, que o Git ignora e o `.jar` não contém, há um único lugar com o segredo (o `Properties` do Java, lido a partir da pasta de trabalho).
+4. **Reiniciar após falha contra loop infinito de reinício.** Reiniciar um app que caiu resolve falhas passageiras (o banco ainda não subiu no logon, por exemplo). Se o erro é permanente (configuração errada, porta ocupada), reiniciar sem limite só enche o log e gasta CPU; por isso o limite de 3 tentativas com 1 minuto entre elas, e só quando o código de saída é diferente de 0. É a mesma ideia de um `retry` com limite e *backoff* em Java, em vez de um `while (true)`.
+
+---
+
+*Documento do projeto SecQuest — Portfólio Galdino*

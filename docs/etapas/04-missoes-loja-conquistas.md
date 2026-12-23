@@ -156,13 +156,13 @@ Nenhuma decisão foi vetada pelo Galdino. Escolhas de implementação:
 - **Banco real:** nada desta etapa foi gravado nele. As migrações e o passo retroativo rodam quando o Galdino subir o pacote, depois do backup. Tudo foi verificado em PostgreSQL temporário e em H2.
 - **Verificar da 03B** (notas V1 e V2, 15 itens): continuam como estavam.
 - **Etapa 05, arte final:** os avatares 10 (com aura) e 11 a 20, os ícones do PWA e as conquistas que usam o bloco com sigla do protótipo (`familia-*`) até haver arte própria.
-- **Etapa 06:** quiz e trilha.
+- **Atualização futura:** quiz e trilha.
 
 ---
 
 ## 7. Próxima etapa
 
-**Etapa 05:** arte final (avatares, ícones e peso do precache). Depois, a **Etapa 06**: quiz e trilha.
+**Etapa 05:** arte final (avatares, ícones e peso do precache). Depois, uma **atualização futura**: quiz e trilha.
 
 ---
 
