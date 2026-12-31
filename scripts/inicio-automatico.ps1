@@ -8,16 +8,18 @@
     .\scripts\inicio-automatico.ps1 -Iniciar    inicia agora (não faz nada se a 8080 já estiver ocupada)
     .\scripts\inicio-automatico.ps1 -Parar      encerra SÓ o app que a tarefa iniciou, pelo identificador
 
-  A tarefa roda: java -jar backend\target\secquest-backend-<versão>.jar, com a pasta de trabalho
+  A tarefa roda: javaw -jar backend\target\secquest-backend-<versão>.jar (javaw.exe fica na pasta do
+  java.exe e não cria janela de console; o java.exe criaria), com a pasta de trabalho
   backend (é de lá que o Spring Boot lê config\application-local.properties, como hoje).
   Nada de senha na tarefa: a senha do banco continua só no arquivo não versionado.
 
   A tarefa chama este mesmo script com -Executar (uso interno). Ele:
     - confere se a 8080 está livre (senão, não sobe uma segunda instância);
-    - guarda o log da execução anterior (secquest.anterior.log) e começa um secquest.log novo,
-      em %LOCALAPPDATA%\SecQuest\logs (fora do repositório);
-    - anota o PID do app em %LOCALAPPDATA%\SecQuest\secquest.pid e espera o app terminar;
-    - devolve o código de saída do java: se for diferente de 0, o Agendador tenta de novo
+    - guarda os logs da execução anterior (secquest.anterior.log e secquest.erro.anterior.log) e começa
+      logs novos em %LOCALAPPDATA%\SecQuest\logs (fora do repositório): a saída normal do app vai para
+      secquest.log e a de erro para secquest.erro.log;
+    - anota o PID do próprio javaw em %LOCALAPPDATA%\SecQuest\secquest.pid e espera o app terminar;
+    - devolve o código de saída do app: se for diferente de 0, o Agendador tenta de novo
       (até 3 vezes, com 1 minuto de intervalo).
 
   Este script nunca usa Stop-Process por nome nem taskkill /IM, e não mexe no Tailscale.
@@ -48,6 +50,8 @@ if (-not $DadosApp) { $DadosApp = Join-Path $env:LOCALAPPDATA 'SecQuest' }
 $PastaLogs = Join-Path $DadosApp 'logs'
 $ArquivoLog = Join-Path $PastaLogs 'secquest.log'
 $ArquivoLogAnterior = Join-Path $PastaLogs 'secquest.anterior.log'
+$ArquivoLogErro = Join-Path $PastaLogs 'secquest.erro.log'
+$ArquivoLogErroAnterior = Join-Path $PastaLogs 'secquest.erro.anterior.log'
 $ArquivoPid = Join-Path $DadosApp 'secquest.pid'
 $modoTeste = [bool]($Jar -or $PSBoundParameters.ContainsKey('Trabalho') -or $PSBoundParameters.ContainsKey('DadosApp') -or $PSBoundParameters.ContainsKey('Porta'))
 
@@ -124,23 +128,19 @@ if ($Executar) {
     if (-not $modoTeste -and -not (Test-Path (Join-Path $Trabalho 'config\application-local.properties'))) {
         Escrever-NoLog 'aviso: backend\config\application-local.properties nao existe; o app depende das variaveis SECQUEST_DB_*.'
     }
-    Escrever-NoLog "iniciando: $javaExe -jar $jarApp (pasta de trabalho $Trabalho)"
-    # cmd faz o redirecionamento (stdout e stderr no mesmo arquivo, sem reencodar o que o java escreve).
-    $linhaCmd = '/d /s /c ""{0}" -jar "{1}" >> "{2}" 2>&1"' -f $javaExe, $jarApp, $ArquivoLog
-    $cmd = Start-Process -FilePath "$env:SystemRoot\System32\cmd.exe" -ArgumentList $linhaCmd `
-        -WorkingDirectory $Trabalho -WindowStyle Hidden -PassThru
-    # O processo filho do cmd é o java: é ele que o -Parar encerra.
-    $idJava = $null
-    for ($i = 0; $i -lt 50 -and -not $idJava; $i++) {
-        Start-Sleep -Milliseconds 200
-        $filho = Get-CimInstance Win32_Process -Filter "ParentProcessId = $($cmd.Id)" -ErrorAction SilentlyContinue |
-            Where-Object { $_.Name -ne 'conhost.exe' } | Select-Object -First 1
-        if ($filho) { $idJava = [int]$filho.ProcessId }
-        elseif ($cmd.HasExited) { break }
-    }
-    if ($idJava) { Set-Content -LiteralPath $ArquivoPid -Value $idJava -Encoding ASCII }
-    $cmd.WaitForExit()
-    $codigo = $cmd.ExitCode
+    # javaw.exe (mesma pasta do java.exe) não cria console: nenhuma janela, mesmo com o Windows Terminal como padrão.
+    $javawExe = Join-Path (Split-Path -Parent $javaExe) 'javaw.exe'
+    if (-not (Test-Path $javawExe)) { Escrever-NoLog "javaw.exe nao encontrado ao lado de $javaExe."; exit 2 }
+    # Guarda o log de erro anterior; o Start-Process cria o log de saída e o de erro do zero.
+    if (Test-Path $ArquivoLogErro) { Move-Item -LiteralPath $ArquivoLogErro -Destination $ArquivoLogErroAnterior -Force }
+    $app = Start-Process -FilePath $javawExe -ArgumentList '-jar', ('"{0}"' -f $jarApp) `
+        -WorkingDirectory $Trabalho -WindowStyle Hidden -PassThru `
+        -RedirectStandardOutput $ArquivoLog -RedirectStandardError $ArquivoLogErro
+    $null = $app.Handle   # sem isso o ExitCode pode vir vazio
+    # O Start-Process recria secquest.log do zero: o log passa a ter a saída do app e, no fim, a linha do código de saída.
+    Set-Content -LiteralPath $ArquivoPid -Value $app.Id -Encoding ASCII
+    $app.WaitForExit()
+    $codigo = $app.ExitCode
     Remove-Item -LiteralPath $ArquivoPid -ErrorAction SilentlyContinue
     Escrever-NoLog "o app terminou com codigo $codigo"
     exit $codigo
@@ -167,7 +167,7 @@ if ($Status) {
     elseif ($meu -and $dono -eq $meu) { Write-Host "  ocupada pelo app iniciado pela tarefa (PID $dono)." }
     else { Write-Host "  ocupada pelo PID $dono, que NÃO foi iniciado pela tarefa (este script não mexe nele)." }
     Write-Host 'Logs (fora do repositório):' -ForegroundColor Cyan
-    foreach ($a in $ArquivoLog, $ArquivoLogAnterior) {
+    foreach ($a in $ArquivoLog, $ArquivoLogAnterior, $ArquivoLogErro, $ArquivoLogErroAnterior) {
         if (Test-Path $a) { $f = Get-Item $a; Write-Host ("  {0}  ({1} bytes, {2})" -f $a, $f.Length, $f.LastWriteTime) }
         else { Write-Host "  $a  (não existe ainda)" }
     }
