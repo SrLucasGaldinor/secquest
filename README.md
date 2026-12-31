@@ -11,7 +11,7 @@
 | **Ambiente**          | Aplicação local (Windows 11 testado; Linux como roteiro não testado), uso pessoal, sem login |
 | **Versão**            | 1.0 (Etapa 07)                                              |
 | **Licença**           | Código: MIT ([LICENSE](LICENSE)). Artes: domínio público, CC0 1.0 ([LICENSE-ARTE.md](LICENSE-ARTE.md)) |
-| **Status**            | Em uso diário; documentação pública concluída (Etapa 08); dependências atualizadas (Etapa 09); proteção contra requisições de outros sites em conferência (Etapa 10) |
+| **Status**            | Em uso diário; documentação pública concluída (Etapa 08); dependências atualizadas (Etapa 09); proteção contra requisições de outros sites concluída (Etapa 10) |
 
 ---
 
@@ -651,7 +651,7 @@ O `lint` não deve mostrar erros e o `build` deve terminar sem erros de TypeScri
 | 07    | Fechamento do SecQuest 1.0: uso diário e início automático com o Windows | Concluída | [07-fechamento.md](docs/etapas/07-fechamento.md) |
 | 08    | README público, preparação de segurança e teste de clone limpo | Concluída | [08-documentacao-publica.md](docs/etapas/08-documentacao-publica.md) |
 | 09    | Alertas do Dependabot e atualização segura de dependências | Concluída | [09-dependencias.md](docs/etapas/09-dependencias.md) |
-| 10    | Proteção contra requisições de outros sites (CSRF e DNS rebinding) | Em conferência | [10-protecao-de-origem.md](docs/etapas/10-protecao-de-origem.md) |
+| 10    | Proteção contra requisições de outros sites (CSRF e DNS rebinding) | Concluída | [10-protecao-de-origem.md](docs/etapas/10-protecao-de-origem.md) |
 
 O inventário de itens do protótipo e o status de cada um estão em [paridade-prototipo.md](docs/paridade-prototipo.md). **A versão 1.0 é a Etapa 07**; o número 06 fica reservado para o quiz e a trilha.
 
@@ -683,8 +683,8 @@ O inventário de itens do protótipo e o status de cada um estão em [paridade-p
 | Transferência do dump por Taildrop ou `scp` | **[Não testado]** | - |
 | Proteção de origem (Etapa 10): 136 testes novos (Host aceito e recusado, as 10 rotas que alteram dados com 4 pedidos hostis cada, caminhos legítimos, GET, CORS e pré-voo, cabeçalhos de defesa, lista inválida); total 243 | Passam; os 107 testes antigos passam sem alteração | Etapa 10, 31/12/2026, Windows 11, JDK 21.0.13 |
 | Proteção de origem no clone limpo, com `curl.exe`, banco temporário e nome **falso** na lista: `Host` estranho e simulação de DNS rebinding dão `403`; `POST` com `Origin` de outro site e `Sec-Fetch-Site: cross-site` dá `403` sem gravar nada; `POST` do próprio site dá `201`; tela, `sw.js` e manifesto com os três cabeçalhos; pré-voo sem `Access-Control-Allow-Origin`; com a lista, `Host` e `Origin` do tipo Tailscale Serve (porta 8443, `https`) passam | Passou | Etapa 10, 31/12/2026, Windows 11, app na porta 18081 |
-| Proteção de origem no **celular real**, pelo Tailscale Serve, com o nome verdadeiro da máquina na lista | **[Não testado]** até o autor confirmar | - |
-| Lista `app.hosts-permitidos` pelo arquivo `application-local.properties` (o teste no clone usou a variável de ambiente) | **[Não testado]** pelo arquivo; é o mesmo mecanismo do banco (5.4) | - |
+| Proteção de origem no **celular real**, pelo Tailscale Serve, com o nome verdadeiro da máquina na lista | PC e celular carregam a tela e gravam normalmente | Etapa 10, 31/12/2026, app em uso, Windows 11 e Android |
+| Lista `app.hosts-permitidos` pelo arquivo `application-local.properties` (o teste no clone usou a variável de ambiente) | Passou (app em uso, configurado pelo arquivo, como no passo 7.3) | Etapa 10, 31/12/2026, app em uso |
 | Uso com `npm run dev` (servidor de desenvolvimento do Vite) depois da Etapa 10 | **[Não testado]** | - |
 | Capturas de tela no README | Pendência opcional do autor | - |
 

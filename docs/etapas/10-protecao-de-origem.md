@@ -10,7 +10,7 @@
 | **Data de Execução**  | 31 de Dezembro de 2026                                        |
 | **Responsável**       | Galdino                                                       |
 | **Ambiente**          | Windows 11, JDK 21.0.13, Node 24.18.0, PostgreSQL 18.4 (cluster temporário), PowerShell 5.1, `curl.exe` |
-| **Status**            | Em conferência (falta o teste no celular real; push e tag `etapa-10` só depois do "funcionou" do Galdino) |
+| **Status**            | Concluída (celular real e PC testados em 31/12/2026) |
 
 ---
 
@@ -137,7 +137,7 @@ O log registrou, por exemplo, `Requisição recusada: Host 'rebind.exemplo.test:
 
 | Item | Motivo |
 | ---- | ------ |
-| Teste no celular real, pelo Tailscale Serve, com o nome verdadeiro na lista | É a Fase 1 do portão: o Galdino atualiza o app em uso e responde "funcionou" ou descreve o erro. Não depende de nada que o clone limpo consiga reproduzir (o nome real da máquina não entra em arquivo versionado). Pelo arquivo `application-local.properties`, a lista também não foi testada (o clone usou a variável de ambiente). |
+| Teste automatizado com o nome real da máquina | O clone limpo usa nomes falsos (o nome real não entra em arquivo versionado). O nome real foi conferido à mão, no PC e no celular, em 31/12/2026, com a lista no `application-local.properties` do app em uso. |
 | `npm run dev` (servidor do Vite) | Não rodado: o proxy dele aponta para `http://localhost:8080`, o app real. |
 | iPhone | Sem teste. |
 | Limitador de frequência e lista de bloqueio | Exagero para este app. |
@@ -150,7 +150,7 @@ O log registrou, por exemplo, `Requisição recusada: Host 'rebind.exemplo.test:
 
 ## 7. Próxima etapa
 
-Depois que o Galdino atualizar o app em uso e confirmar PC e celular: trocar `[Não testado]` do celular por "testado em `<data>`", marcar esta etapa como "Concluída", criar a tag `etapa-10` e enviar. Depois: Etapa 05C (ícones) e a migração para o notebook servidor (README, seções 8 e 9, que já incluem a atualização da lista de nomes).
+O app em uso foi atualizado e o Galdino confirmou, em 31/12/2026, que PC e celular carregam a tela e gravam normalmente com a lista configurada. Próximas: Etapa 05C (ícones) e a migração para o notebook servidor (README, seções 8 e 9, que já incluem a atualização da lista de nomes).
 
 ---
 
