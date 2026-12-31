@@ -274,7 +274,7 @@ Stop-Process -Id <PID>
 
 ### 5.12 Início automático com o Windows (opcional)
 
-O script `scripts\inicio-automatico.ps1` usa o Agendador de Tarefas do Windows. A tarefa se chama `SecQuest`, é do seu usuário, dispara ao entrar no Windows e **não precisa de administrador** (se o Windows exigir, o script para e avisa, sem contornar). Ela roda `java -jar backend\target\secquest-backend-0.1.0.jar` com a pasta de trabalho `backend`, janela oculta e o caminho completo do `java.exe` resolvido na hora da instalação. A configuração do banco vem do mesmo mecanismo de hoje (`backend\config\application-local.properties`, fora do Git); **a tarefa não guarda senha**, nem na linha de comando nem em variável de ambiente.
+O script `scripts\inicio-automatico.ps1` usa o Agendador de Tarefas do Windows. A tarefa se chama `SecQuest`, é do seu usuário, dispara ao entrar no Windows e **não precisa de administrador** (se o Windows exigir, o script para e avisa, sem contornar). Ela roda `javaw -jar backend\target\secquest-backend-0.1.0.jar` com a pasta de trabalho `backend` e o caminho completo do `java.exe` resolvido na hora da instalação (o `javaw.exe` fica na mesma pasta e **não cria janela de console**; o `java.exe` criaria, e essa janela aparecia vazia depois de reiniciar o Windows). A configuração do banco vem do mesmo mecanismo de hoje (`backend\config\application-local.properties`, fora do Git); **a tarefa não guarda senha**, nem na linha de comando nem em variável de ambiente.
 
 | Comando (na raiz do projeto) | O que faz |
 | ---------------------------- | --------- |
@@ -284,10 +284,10 @@ O script `scripts\inicio-automatico.ps1` usa o Agendador de Tarefas do Windows. 
 | `.\scripts\inicio-automatico.ps1 -Parar` | Encerra só o app que a tarefa iniciou, pelo identificador do processo. |
 | `.\scripts\inicio-automatico.ps1 -Remover` | Apaga a tarefa. Não apaga jar, banco nem logs. |
 
-- **Log:** `%LOCALAPPDATA%\SecQuest\logs\secquest.log` (fora do repositório). A cada início, o log anterior vira `secquest.anterior.log`; só esses dois ficam.
+- **Logs** (fora do repositório, em `%LOCALAPPDATA%\SecQuest\logs`): `secquest.log` (saída normal do app, mais uma linha com o código de saída no fim) e `secquest.erro.log` (saída de erro). A cada início, cada um vira `secquest.anterior.log` e `secquest.erro.anterior.log`; só esses quatro ficam. Não há janela para fechar: para encerrar use `-Parar`.
 - **Se o app cair:** o Agendador tenta de novo até 3 vezes, com 1 minuto de intervalo. Depois disso, para: veja o log.
 - **Atualizar o pacote com a tarefa instalada:** `-Parar`, depois `.\scripts\gerar-pacote.ps1`, depois `-Iniciar` (a mesma ordem da seção 5.11).
-- **Como saber que deu certo:** `-Status` mostra a tarefa `Ready` ou `Running`, a porta 8080 "ocupada pelo app iniciado pela tarefa" e o `secquest.log` com a linha de início do Spring Boot; `http://localhost:8080/api/saude` responde.
+- **Como saber que deu certo:** `-Status` mostra a tarefa `Ready` ou `Running`, a porta 8080 "ocupada pelo app iniciado pela tarefa" e o `secquest.log` com a linha de início do Spring Boot (o `secquest.erro.log` costuma ficar vazio); `http://localhost:8080/api/saude` responde.
 - **Não mexe no Tailscale:** o `tailscale serve --bg` já fica guardado no Tailscale. Nunca use `tailscale funnel` nem `tailscale serve reset`.
 
 > **O que foi testado:** a sintaxe do script, o `-Status`, a lógica de início, log e parada com um jar de mentira numa porta de teste (código de saída repassado, rotação do log, PID, `-Parar` só pelo PID, recusa quando a porta está ocupada) e, na prática, em 22/12/2026, o `-Instalar` (sem administrador) e o `-Iniciar` com a 8080 livre (o app subiu, `/api/saude` respondeu 200, log e PID conferidos). **Ainda não testados:** o disparo ao entrar no Windows, o reinício após falha, o `-Remover`, o `-Parar` com a tarefa real e a atualização do pacote com a tarefa instalada.
