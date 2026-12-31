@@ -8,18 +8,593 @@
 | --------------------- | ----------------------------------------------------------- |
 | **Título do Projeto** | SecQuest: app gamificado de estudos de Segurança da Informação |
 | **Responsável**       | Galdino                                                     |
-| **Ambiente**          | Aplicação local (Windows 11), uso pessoal, sem login        |
-| **Status**            | Em desenvolvimento                                          |
+| **Ambiente**          | Aplicação local (Windows 11 testado; Linux como roteiro não testado), uso pessoal, sem login |
+| **Versão**            | 1.0 (Etapa 07)                                              |
+| **Licença**           | Código: MIT ([LICENSE](LICENSE)). Artes: domínio público, CC0 1.0 ([LICENSE-ARTE.md](LICENSE-ARTE.md)) |
+| **Status**            | Em uso diário; documentação pública em conferência (Etapa 08) |
 
 ---
 
-## 1. Objetivo
+## Sumário
 
-> O SecQuest é um app pessoal para acompanhar, de forma gamificada, os estudos de Segurança da Informação. Já é possível cadastrar atividades, registrar sessões de estudo (manualmente ou com cronômetro) e acompanhar XP, nível, rank, ofensiva, semana e bloqueio semanal, cumprir as missões do dia, ganhar circuitos, gastá-los na Loja (badges e bônus de XP) e desbloquear 50 conquistas, pelo computador e pelo celular Android (PWA instalado, via Tailscale).
+1. [Finalidade do aplicativo](#1-finalidade-do-aplicativo)
+2. [Recursos necessários](#2-recursos-necessários)
+3. [Como funciona](#3-como-funciona)
+4. [Início rápido](#4-início-rápido)
+5. [Instalação passo a passo no Windows 11](#5-instalação-passo-a-passo-no-windows-11)
+6. [Uso diário](#6-uso-diário)
+7. [Celular (Tailscale e PWA)](#7-celular-tailscale-e-pwa)
+8. [Backup, restauração e migração para outra máquina](#8-backup-restauração-e-migração-para-outra-máquina)
+9. [Servidor dedicado (Windows e Linux)](#9-servidor-dedicado-windows-e-linux)
+10. [Segurança](#10-segurança)
+11. [Solução de problemas](#11-solução-de-problemas)
+12. [Como testar](#12-como-testar)
+13. [API, telas, estrutura e stack](#13-api-telas-estrutura-e-stack)
+14. [Etapas e roteiro](#14-etapas-e-roteiro)
+15. [O que foi testado e o que não foi](#15-o-que-foi-testado-e-o-que-não-foi)
+16. [Licença e créditos](#16-licença-e-créditos)
+
+**Convenções deste documento.** Os comandos são para o PowerShell, salvo quando a seção diz o contrário. Cada comando diz em que pasta roda. Tudo que aparece entre `<` e `>` é um espaço que você preenche (cada um é explicado onde aparece). O marcador **[Não testado]** significa que o passo foi escrito a partir da documentação oficial, mas nunca foi executado neste projeto. Qualquer passo sem esse marcador foi executado e conferido (a seção 15 diz quando e onde).
 
 ---
 
-## 2. Etapas
+## 1. Finalidade do aplicativo
+
+> O SecQuest é um app pessoal para acompanhar, de forma gamificada, os estudos de Segurança da Informação. Você cadastra atividades, registra sessões de estudo (manualmente ou com cronômetro) e acompanha XP, nível, rank, ofensiva, semana e bloqueio semanal, cumpre as missões do dia, ganha circuitos, gasta-os na Loja (badges e bônus de XP) e desbloqueia 50 conquistas, pelo computador e pelo celular Android (PWA instalado, via Tailscale).
+
+**Para quem:** uma pessoa só, estudando por conta própria. O app foi feito para o autor e é publicado como está, sem garantia.
+
+**O que faz (versão 1.0):**
+
+- atividades por categoria, sessões de estudo com cronômetro ou tempo manual;
+- XP, 20 níveis/ranks com avatar, ofensiva (dias seguidos) e bloqueio semanal (descanso);
+- 3 missões por dia, circuitos (a moeda do app), Loja com badges e bônus de XP;
+- 50 conquistas;
+- tudo igual ao protótipo visual original (a matriz de paridade está em [docs/paridade-prototipo.md](docs/paridade-prototipo.md)).
+
+**O que NÃO faz:**
+
+- **Não tem login nem vários usuários.** Quem alcança o endereço do app, vê e altera tudo (por isso a seção 10).
+- **Não apaga registros**: só edita. Não existe rota de apagar.
+- **Não tem quiz, trilha de aprendizado nem aviso diário.** Ficam para uma atualização futura (seção 14).
+- Não faz backup sozinho (seção 8) e não sincroniza entre máquinas.
+
+---
+
+## 2. Recursos necessários
+
+| Componente | Versão | Para que serve | Gerar o pacote | Rodar |
+| ---------- | ------ | -------------- | :------------: | :---: |
+| **JDK** (Java Development Kit: Java para desenvolver e executar) | 21 | Compila o backend e executa o app (`java`, `javaw`, `jar`) | Sim | Sim |
+| **Node.js** (executa o build da tela) com o `npm` | 24 | Compila a tela (React + Vite) | Sim | Não |
+| **PostgreSQL** (o banco de dados) | 18 | Guarda todos os dados | Não | Sim, sempre |
+| **Git** | qualquer recente | Baixar o código | Sim | Não |
+| **Tailscale** (rede privada entre seus aparelhos) | cliente atual | Acessar do celular, com HTTPS | Não | Só para o celular |
+| **Maven** | não precisa instalar | Vem no projeto (`mvnw`, o Maven Wrapper, que baixa o Maven 3.10.2 na primeira vez) | (automático) | Não |
+
+Notas:
+
+- **Quem só roda** (já tem o `.jar` pronto, por exemplo copiado de outra máquina) precisa só de JDK 21 e PostgreSQL 18. Node e Git são para quem gera o pacote.
+- **PostgreSQL 18 nas duas pontas.** O backup (dump) feito pelo `pg_dump` 18 deve ser restaurado em um PostgreSQL 18. O formato do arquivo e o SQL de um `pg_dump` mais novo não são garantidos em versões mais antigas do servidor. Documentação oficial: <https://www.postgresql.org/docs/current/app-pgdump.html>. Se for migrar de máquina, instale a mesma versão principal (18) na nova.
+- **Internet:** o primeiro `mvnw` baixa o Maven e as bibliotecas Java; o `npm ci` baixa as bibliotecas da tela. Depois disso o app roda sem internet (só o Tailscale precisa dela).
+- **Disco e memória medidos no PC do autor** (Windows 11, JDK 21.0.13, Node 24, PostgreSQL 18.4), em 31/12/2026. São medidas de um computador, não garantias:
+
+| Medida | Valor | Como foi medido |
+| ------ | ----- | --------------- |
+| Tamanho do `.jar` | {{TAMANHO_JAR}} | `backend\target\secquest-backend-0.1.0.jar` |
+| Clone do repositório (sem `node_modules` nem `target`) | {{TAMANHO_CLONE}} | pasta do clone limpo |
+| `frontend\node_modules` depois do `npm ci` | {{TAMANHO_NODE}} | pasta do clone limpo |
+| Memória do processo Java do app (idle, depois de subir e responder) | {{MEMORIA}} | `WorkingSet` do processo, app com banco de teste |
+
+---
+
+## 3. Como funciona
+
+```
+ Celular (PWA)  ─── HTTPS, só na tailnet ───►  Tailscale Serve (porta 8443)
+ Navegador do PC ──────── http ──────────────┐            │
+                                             ▼            ▼
+                                   localhost:8080  (o app: API + tela, num único .jar)
+                                             │
+                                             ▼
+                                   PostgreSQL em localhost:5432  (o único lugar com dados)
+```
+
+- **O app é um único `.jar`** (um pacote Java executável) que serve a API (`/api/...`) e a tela (React, instalável como PWA, "aplicativo web progressivo") na porta 8080, **só em `localhost`** (`server.address=localhost`).
+- **O celular** acessa pelo Tailscale: o comando `tailscale serve` publica o `localhost:8080` com HTTPS, **somente para os aparelhos da sua conta** (a "tailnet" é essa rede privada).
+- **Onde ficam os dados:**
+  - **Só o banco PostgreSQL guarda dados** de estudo. O `.jar` não guarda nada: pode ser apagado e gerado de novo.
+  - **A senha do banco** fica em `backend\config\application-local.properties` (ou em variáveis de ambiente), **fora do Git e fora do `.jar`**.
+  - **Os logs** do início automático ficam em `%LOCALAPPDATA%\SecQuest\logs`, fora do repositório.
+  - **Backups** ficam onde você escolher, sempre fora do repositório.
+- **Regra do dia:** o dia vira à 00:00 no fuso `America/Sao_Paulo`. Ofensiva, missões e bloqueio semanal usam essa virada.
+- **Flyway** (ferramenta que cria e atualiza as tabelas do banco por arquivos de migração versionados) roda sozinho quando o app sobe. As migrações `V1` a `V8` já foram aplicadas; **nunca edite uma migração existente** (seção 11).
+
+### Estrutura de pastas
+
+```
+secquest/
+  backend/          Spring Boot (Java 21)
+  backend/config/   Configuração local do banco (o arquivo real não é versionado; só o .example)
+  frontend/         React + Vite + TypeScript (PWA)
+  scripts/          gerar-pacote.ps1 (gera o .jar completo) e inicio-automatico.ps1 (início com o Windows)
+  docs/etapas/      Documentação de cada etapa
+  docs/arte/        Manifestos, scripts e prévias das artes (os PNG mestres ficam fora do repositório)
+  docs/api-e-telas.md  Tabela das rotas da API e das telas
+  SECURITY.md  LICENSE  LICENSE-ARTE.md
+```
+
+---
+
+## 4. Início rápido
+
+Para quem já tem JDK 21, Node 24, Git e PostgreSQL 18 instalados e o `psql` no PATH ou usa o caminho completo (`C:\Program Files\PostgreSQL\18\bin\psql.exe`). Detalhes e explicações na seção 5.
+
+```powershell
+git clone https://github.com/SrLucasGaldinor/secquest.git
+cd secquest
+```
+
+1. Crie o usuário e o banco (seção 5.3), com uma senha forte.
+2. Crie a configuração local (seção 5.4): copie `backend\config\application-local.properties.example` para `application-local.properties` e troque a senha.
+3. Gere o pacote e suba:
+
+```powershell
+.\scripts\gerar-pacote.ps1
+cd backend
+java -jar target\secquest-backend-0.1.0.jar
+```
+
+4. Em outro terminal, confira: `Invoke-RestMethod http://localhost:8080/api/saude` deve mostrar `status: ok` e `banco: ok`. Abra `http://localhost:8080/`.
+
+---
+
+## 5. Instalação passo a passo no Windows 11
+
+Testado em Windows 11, PowerShell 5.1 (o que vem com o Windows).
+
+### 5.1 Conferir os requisitos
+
+| O que | Comando de conferência | Deve mostrar |
+| ----- | ---------------------- | ------------ |
+| Java | `java -version` | `openjdk version "21...` (qualquer 21) |
+| Compilador Java | `javac -version` | `javac 21...` (prova que é o JDK, não só o JRE) |
+| Node | `node -v` | `v24...` |
+| npm | `npm -v` | um número de versão |
+| Git | `git --version` | `git version ...` |
+| PostgreSQL | `& "C:\Program Files\PostgreSQL\18\bin\psql.exe" --version` | `psql (PostgreSQL) 18...` |
+
+Se faltar algo, instale antes (JDK 21 Temurin em <https://adoptium.net/>, Node em <https://nodejs.org/>, Git em <https://git-scm.com/>, PostgreSQL em <https://www.postgresql.org/download/windows/>). Na instalação do PostgreSQL anote a senha do usuário administrador `postgres`: ela só é usada no passo 5.3.
+
+### 5.2 Baixar o código
+
+Em qualquer pasta (por exemplo `C:\Users\<seu-usuario>\projetos`, onde `<seu-usuario>` é o nome da sua conta do Windows). Evite pastas sincronizadas (OneDrive), porque o `npm` e o Maven criam milhares de arquivos:
+
+```powershell
+git clone https://github.com/SrLucasGaldinor/secquest.git
+cd secquest
+```
+
+Deve criar a pasta `secquest` e entrar nela. Todos os comandos seguintes, salvo aviso, rodam **na raiz do projeto** (a pasta `secquest`).
+
+### 5.3 Criar o usuário e o banco (uma única vez)
+
+O app usa um usuário próprio do banco, **sem superusuário**, dono de um banco só dele.
+
+1. Abra o `psql` como administrador do PostgreSQL (pede a senha do usuário `postgres`):
+
+```powershell
+& "C:\Program Files\PostgreSQL\18\bin\psql.exe" -U postgres -h localhost
+```
+
+2. Crie o usuário (sem senha ainda):
+
+```sql
+CREATE ROLE secquest WITH LOGIN;
+```
+
+3. Defina a senha. O `psql` pergunta duas vezes e a senha não vai para o histórico de comandos. Use uma senha forte e longa, **sem barra invertida e sem acento**:
+
+```
+\password secquest
+```
+
+4. Crie o banco, com esse usuário como dono, e saia:
+
+```sql
+CREATE DATABASE secquest OWNER secquest ENCODING 'UTF8';
+\q
+```
+
+5. Confira (pede a senha do usuário `secquest`). Deve mostrar uma linha com `secquest | secquest`:
+
+```powershell
+& "C:\Program Files\PostgreSQL\18\bin\psql.exe" -U secquest -h localhost -d secquest -c "SELECT current_user, current_database();"
+```
+
+As tabelas **não** são criadas por você: o Flyway as cria quando o app sobe pela primeira vez.
+
+### 5.4 Configurar a conexão local
+
+Isso diz ao app em que banco conectar e com que senha. O arquivo real **nunca** vai para o Git. Na raiz do projeto:
+
+```powershell
+Copy-Item backend\config\application-local.properties.example backend\config\application-local.properties
+notepad backend\config\application-local.properties
+```
+
+No Bloco de Notas, troque `TROQUE_PELA_SUA_SENHA` pela senha do passo 5.3 e salve. O arquivo tem três linhas úteis: `spring.datasource.url` (endereço do banco; a porta padrão é 5432), `spring.datasource.username` (`secquest`) e `spring.datasource.password`.
+
+- O Spring Boot lê `./config/` **a partir da pasta onde o app é iniciado**, que tem de ser a pasta `backend`.
+- No formato `.properties` a barra invertida precisa ser escrita em dobro; por isso, evite-a (e acentos) na senha.
+- **Alternativa sem arquivo:** defina as variáveis de ambiente `SECQUEST_DB_URL`, `SECQUEST_DB_USER` e `SECQUEST_DB_PASSWORD` antes de subir o app. Exemplo para a sessão atual do PowerShell (valem só nessa janela; `<porta>` é a porta do PostgreSQL, 5432 por padrão, e `<senha>` a senha do passo 5.3):
+
+```powershell
+$env:SECQUEST_DB_URL = "jdbc:postgresql://localhost:<porta>/secquest"
+$env:SECQUEST_DB_USER = "secquest"
+$env:SECQUEST_DB_PASSWORD = "<senha>"
+```
+
+### 5.5 Gerar o pacote (o `.jar` com API e tela)
+
+Na raiz do projeto:
+
+```powershell
+.\scripts\gerar-pacote.ps1
+```
+
+O script faz, em ordem: `npm ci` (instala as bibliotecas da tela exatamente como travadas), `npm run lint` (confere o estilo do código), `npm run build` (gera a tela em `frontend\dist`), `mvnw -Pempacotar clean package` (roda os testes do backend e junta API e tela num `.jar`) e confere que o `.jar` **tem** a tela e **não tem** `application-local.properties`. Pode levar alguns minutos na primeira vez. Sucesso: a última linha é `Pacote pronto: ...\backend\target\secquest-backend-0.1.0.jar`.
+
+Se o PowerShell recusar rodar o script ("a execução de scripts foi desabilitada"), rode uma vez, só para esta janela: `Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass`.
+
+**Equivalente manual** (sem o script; é o que o script faz):
+
+```powershell
+cd frontend
+npm ci
+npm run lint
+npm run build
+cd ..\backend
+.\mvnw.cmd -Pempacotar clean package
+cd ..
+```
+
+Deve terminar com `BUILD SUCCESS`. O perfil `empacotar` copia `frontend\dist` para dentro do `.jar`, em `static\`.
+
+### 5.6 Subir o app
+
+O app precisa ser iniciado **dentro da pasta `backend`**:
+
+```powershell
+cd backend
+java -jar target\secquest-backend-0.1.0.jar
+```
+
+Deve aparecer o banner do Spring Boot e, no fim, `Tomcat started on port 8080` e `Started SecquestApplication`. A janela fica ocupada com o app: não a feche. Para parar, `Ctrl+C` nela.
+
+### 5.7 Conferir
+
+Em **outro** terminal:
+
+```powershell
+Invoke-RestMethod http://localhost:8080/api/saude
+```
+
+Deve mostrar `status: ok`, `banco: ok` e `versao: 0.1.0`. Depois abra `http://localhost:8080/` no navegador: aparece a tela do SecQuest.
+
+---
+
+## 6. Uso diário
+
+### 6.1 Subir e parar
+
+**Subir:** como no passo 5.6 (na pasta `backend`, `java -jar target\secquest-backend-0.1.0.jar`), ou pelo início automático (6.3).
+
+**Parar:** `Ctrl+C` na janela onde o `.jar` foi iniciado. Se não souber qual é a janela, ache o processo que está na porta 8080 e pare **pelo identificador (PID), nunca pelo nome** (parar por nome encerraria qualquer Java do computador):
+
+```powershell
+Get-NetTCPConnection -State Listen -LocalPort 8080 | Select-Object OwningProcess
+Get-Process -Id <PID>
+Stop-Process -Id <PID>
+```
+
+`<PID>` é o número que o primeiro comando mostrou. O segundo comando mostra o processo (confira que é o `java` do SecQuest antes de parar).
+
+### 6.2 Atualizar o app (a ordem correta)
+
+No Windows, um `.jar` em execução fica travado e não pode ser sobrescrito. O `gerar-pacote.ps1` apaga e recria `backend\target`, então **falha se o app estiver no ar**. A ordem:
+
+1. **Parar o app** (6.1; com o início automático instalado, `.\scripts\inicio-automatico.ps1 -Parar`). Feche também qualquer `npm run dev` aberto: ele trava arquivos que o `npm ci` precisa trocar.
+2. **Baixar a versão nova:** `git pull`.
+3. **Backup**, se a atualização trouxer migração nova (seção 8.1). Sem migração nova o backup não é obrigatório, mas continua sendo o procedimento seguro.
+4. **Gerar o pacote:** `.\scripts\gerar-pacote.ps1`.
+5. **Subir de novo** (6.1; com o início automático, `.\scripts\inicio-automatico.ps1 -Iniciar`).
+6. **Atualizar o app no celular** (7.4).
+
+### 6.3 Início automático com o Windows (opcional)
+
+O script `scripts\inicio-automatico.ps1` usa o Agendador de Tarefas do Windows. A tarefa se chama `SecQuest`, é do seu usuário, dispara ao entrar no Windows e **não precisa de administrador** (se o Windows exigir, o script para e avisa, sem contornar). Ela roda `javaw -jar backend\target\secquest-backend-0.1.0.jar` com a pasta de trabalho `backend` e o caminho completo do `java.exe` resolvido na hora da instalação (o `javaw.exe` fica na mesma pasta e **não cria janela de console**). A configuração do banco vem do mesmo mecanismo da seção 5.4; **a tarefa não guarda senha**, nem na linha de comando nem em variável de ambiente.
+
+| Comando (na raiz do projeto) | O que faz |
+| ---------------------------- | --------- |
+| `.\scripts\inicio-automatico.ps1 -Instalar` | Cria a tarefa. Não inicia nada. Precisa do `.jar` já gerado. |
+| `.\scripts\inicio-automatico.ps1 -Status` | Só lê: mostra a tarefa, quem está na porta 8080, os logs, o jar e o java. |
+| `.\scripts\inicio-automatico.ps1 -Iniciar` | Inicia a tarefa agora. Se a 8080 já estiver ocupada, avisa e não faz nada. |
+| `.\scripts\inicio-automatico.ps1 -Parar` | Encerra só o app que a tarefa iniciou, pelo identificador do processo. |
+| `.\scripts\inicio-automatico.ps1 -Remover` | Apaga a tarefa. Não apaga jar, banco nem logs. |
+
+- **Logs** (fora do repositório, em `%LOCALAPPDATA%\SecQuest\logs`): `secquest.log` (saída normal do app, mais uma linha com o código de saída no fim) e `secquest.erro.log` (saída de erro). A cada início, cada um vira `secquest.anterior.log` e `secquest.erro.anterior.log`; só esses quatro ficam.
+- **Como saber que deu certo:** `-Status` mostra a tarefa `Ready` ou `Running`, a porta 8080 "ocupada pelo app iniciado pela tarefa" e o `secquest.log` com a linha de início do Spring Boot; `http://localhost:8080/api/saude` responde.
+- **A janela do PowerShell:** depois de entrar no Windows aparece uma janela do PowerShell vazia. É o `powershell.exe` que o Agendador abre para rodar o script e ficar esperando o app terminar (o app em si, o `javaw`, não tem janela). Causa provável: o `-WindowStyle Hidden` só esconde o console depois que ele foi criado e, com o Windows Terminal como terminal padrão, o pedido pode ser ignorado. Ela pode ser minimizada ou fechada **sem derrubar o app** (testado pelo autor com o app real em 31/12/2026).
+- **Depois de fechar essa janela,** o `-Status` mostra a tarefa `Ready` (e não `Running`), o resultado `3221225786` (código `0xC000013A`, console encerrado) e a 8080 "ocupada pelo app iniciado pela tarefa" com o PID certo; o `-Parar` continua achando o app pelo PID gravado e encerrando só ele. Sem a janela, o Agendador não vê mais se o app cai: o reinício automático após falha não vale nesse caso, e o app precisa ser iniciado de novo com `-Iniciar`.
+- **Se o app cair com a janela aberta:** o Agendador tenta de novo até 3 vezes, com 1 minuto de intervalo (**[Não testado]**, configurado mas nunca provocado).
+- **Atualizar com a tarefa instalada:** `-Parar`, depois `.\scripts\gerar-pacote.ps1`, depois `-Iniciar` (**[Não testado]** em conjunto; cada passo foi testado separado).
+- **Não mexe no Tailscale:** o `tailscale serve --bg` já fica guardado no Tailscale.
+
+---
+
+## 7. Celular (Tailscale e PWA)
+
+Só para quem quer usar no celular. O app **nunca** é aberto para a internet: só para os seus aparelhos, pela tailnet.
+
+### 7.1 Tailscale
+
+1. Crie a conta no Tailscale (plano pessoal gratuito) e instale o cliente no PC e o app no celular, **com a mesma conta**: <https://tailscale.com/download>.
+2. No painel de administração do Tailscale, dê ao PC um **nome neutro** (por exemplo `estudos`). Esse nome aparece no endereço HTTPS e em certificados públicos (seção 10). Na página **DNS**, confira **MagicDNS** e **HTTPS Certificates** ligados.
+
+### 7.2 Publicar o app na tailnet
+
+Com o app rodando (seção 6), no PC:
+
+```powershell
+tailscale serve --bg --https=8443 8080
+tailscale serve status
+```
+
+O primeiro comando publica `localhost:8080` com HTTPS na porta 8443 da tailnet (`--bg` o deixa guardado, mesmo depois de reiniciar). O segundo deve mostrar `(tailnet only)` e, na porta 8443, `proxy http://127.0.0.1:8080`. O endereço do app é:
+
+```
+https://<nome-da-maquina>.<nome-da-tailnet>.ts.net:8443/
+```
+
+`<nome-da-maquina>` é o nome neutro do passo 7.1 e `<nome-da-tailnet>` é o nome da sua tailnet, ambos mostrados pelo próprio Tailscale (o `tailscale serve status` imprime o endereço pronto). **Nunca use `tailscale funnel`** (publicaria o app na internet, sem login) nem `tailscale serve reset`.
+
+### 7.3 Instalar no Android
+
+Com o Tailscale ligado no celular, abra o endereço acima (com `https://` e `:8443`) no navegador (testado no Brave e no Chrome para Android), use **Instalar app** ou **Adicionar à tela inicial** e abra pelo ícone novo. Para funcionar: PC ligado, app rodando e Tailscale ligado no PC e no celular. Em iPhone: **[Não testado]**.
+
+### 7.4 Atualizar o app no celular
+
+Depois de gerar um pacote novo e subir o `.jar` (passo 5 da seção 6.2):
+
+1. Feche o app instalado e abra de novo. Pode ser preciso abrir duas vezes: a primeira baixa a versão nova, a segunda a mostra.
+2. Se ainda aparecer a tela antiga, use **Forçar parada** nas informações do app e abra de novo.
+
+**Defeito corrigido na Etapa 03B:** dentro de um `.jar` todo arquivo tem a data de 1980; o servidor respondia "não mudou" para o `sw.js` (service worker, o arquivo que controla o PWA) novo e o app instalado não atualizava. Agora a tela é revalidada pelo conteúdo (ETag, sem `Last-Modified`), com teste de regressão. Detalhes em [03b-fidelidade.md](docs/etapas/03b-fidelidade.md), seção 5.4, e em [03-publicacao-android.md](docs/etapas/03-publicacao-android.md).
+
+---
+
+## 8. Backup, restauração e migração para outra máquina
+
+O backup contém **todos os seus estudos**: trate como dado pessoal. **Guarde-o fora do repositório** (por exemplo `C:\Users\<seu-usuario>\backups-secquest\`). O `.gitignore` já ignora `*.dump` e `backups-secquest/`, mas a regra é não colocar backup dentro da pasta do projeto. O `pg_dump` pede a senha: **não a coloque em comando nem em arquivo**.
+
+### 8.1 Backup manual
+
+`pg_dump` é a ferramenta do PostgreSQL que exporta um banco para um arquivo. O formato `-F c` (custom) é compacto e restaurável com `pg_restore`. Crie a pasta uma vez e faça o dump (troque `AAAA-MM-DD` pela data):
+
+```powershell
+New-Item -ItemType Directory -Force "$env:USERPROFILE\backups-secquest" | Out-Null
+& "C:\Program Files\PostgreSQL\18\bin\pg_dump.exe" -U secquest -h localhost -F c -f "$env:USERPROFILE\backups-secquest\secquest-AAAA-MM-DD.dump" secquest
+```
+
+Pede a senha do usuário `secquest` e, se der certo, não imprime nada; o arquivo `.dump` aparece na pasta.
+
+### 8.2 Restaurar (em um banco vazio)
+
+Crie um banco vazio (pelo `psql` como `postgres`, como no passo 5.3), restaure nele e confira. Nunca restaure por cima de um banco em uso:
+
+```powershell
+& "C:\Program Files\PostgreSQL\18\bin\psql.exe" -U postgres -h localhost -c "CREATE DATABASE secquest_restaurado OWNER secquest ENCODING 'UTF8';"
+& "C:\Program Files\PostgreSQL\18\bin\pg_restore.exe" -U secquest -h localhost -d secquest_restaurado --no-owner "$env:USERPROFILE\backups-secquest\secquest-AAAA-MM-DD.dump"
+```
+
+`--no-owner` faz os objetos ficarem com o dono `secquest`, o usuário que restaura. Não deve imprimir erros.
+
+### 8.3 Migrar para outra máquina (PC para notebook)
+
+**O que muda de máquina:** o **dump** do banco. **O que NÃO se copia:** o arquivo `application-local.properties` (recrie na máquina nova, com uma **senha nova**) nem o `.jar` do repositório (veja a escolha abaixo).
+
+**Duas formas de obter o `.jar` na máquina nova:**
+
+- **Gerar lá:** instale os requisitos (seção 2), clone o repositório e rode `.\scripts\gerar-pacote.ps1`. É a forma mais simples e a que não depende de copiar arquivos.
+- **Copiar do PC** (a máquina nova só roda, só precisa de JDK 21 e PostgreSQL 18): copie `backend\target\secquest-backend-0.1.0.jar` e **confira que chegou igual** com o SHA-256 (uma "impressão digital" do arquivo). No PC:
+
+```powershell
+Get-FileHash backend\target\secquest-backend-0.1.0.jar -Algorithm SHA256
+```
+
+Na máquina nova, rode o mesmo comando no arquivo copiado: **as duas sequências de letras e números devem ser idênticas**. Se não forem, copie de novo.
+
+**Ordem segura (não pule passos):**
+
+1. **Máquina antiga: pare o app** (6.1 ou `-Parar`). Assim nada grava durante a migração.
+2. **Anote as contagens por tabela** (para comparar depois), no `psql`:
+
+```powershell
+& "C:\Program Files\PostgreSQL\18\bin\psql.exe" -U secquest -h localhost -d secquest -c "SELECT 'app_meta' t, count(*) FROM app_meta UNION ALL SELECT 'atividade', count(*) FROM atividade UNION ALL SELECT 'registro', count(*) FROM registro UNION ALL SELECT 'descanso', count(*) FROM descanso UNION ALL SELECT 'dia_perfeito', count(*) FROM dia_perfeito UNION ALL SELECT 'compra_bonus', count(*) FROM compra_bonus UNION ALL SELECT 'badge_comprado', count(*) FROM badge_comprado UNION ALL SELECT 'conquista', count(*) FROM conquista UNION ALL SELECT 'flyway_schema_history', count(*) FROM flyway_schema_history ORDER BY 1;"
+```
+
+3. **Backup final** (8.1) com o app parado.
+4. **Leve o `.dump`** para a máquina nova (pendrive, por exemplo). Métodos como Taildrop ou `scp`: **[Não testado]**. Confira o SHA-256 do `.dump` nas duas pontas, como acima.
+5. **Máquina nova:** instale PostgreSQL 18, crie o usuário e o banco **vazio** (passo 5.3, com senha nova) e **restaure** (8.2, mas usando o nome `secquest` no `CREATE DATABASE` e no `-d`, porque o app procura o banco `secquest`).
+6. **Confira as contagens** com o mesmo comando do passo 2: **devem ser iguais** às anotadas, tabela por tabela.
+7. **Configure** (5.4, senha nova) e **suba o app** na máquina nova (5.6). Confira `/api/saude` (5.7). O Flyway vê que as migrações já foram aplicadas e não muda nada.
+8. **Tailscale na máquina nova** (seção 7): instale, nome neutro, `tailscale serve`. Se o endereço mudou (nome da máquina diferente), **o PWA precisa ser reinstalado no celular**: o app instalado é preso ao endereço antigo e não "se muda" sozinho.
+9. **Só depois de tudo conferido**, desligue o app na máquina antiga e mantenha o `.dump` guardado por um tempo.
+
+**Nunca deixe duas instâncias gravando ao mesmo tempo** (uma em cada máquina): os dois bancos passariam a ter dados diferentes e não existe junção automática. A migração é "mudança", não "cópia". Se o celular apontar para a máquina antiga por engano, você registra estudos num banco que vai ser abandonado.
+
+**Como voltar atrás:** enquanto você não desligar a máquina antiga e não tiver registrado nada novo na nova, basta parar o app novo e subir o antigo (o banco antigo não foi tocado). Se já registrou na máquina nova, faça um novo backup dela e restaure-o na antiga (repetindo esta lista no sentido contrário).
+
+---
+
+## 9. Servidor dedicado (Windows e Linux)
+
+Para usar um notebook como servidor que fica ligado. O sistema ainda não foi decidido: o Windows foi testado; o Linux é um roteiro **[Não testado]**.
+
+### 9.1 Windows (testado)
+
+Siga as seções 5 a 8: instalação, `.\scripts\inicio-automatico.ps1 -Instalar` (a tarefa sobe o app ao entrar no Windows; **só ao entrar na conta**, então o notebook precisa fazer logon, por exemplo com logon automático configurado por você, que não foi testado aqui) e Tailscale. Desligue a suspensão do notebook ao fechar a tampa nas opções de energia do Windows, se quiser que ele continue servindo.
+
+### 9.2 Linux (roteiro, **[Não testado]**)
+
+Nada desta seção foi executado neste projeto. Os comandos vêm da documentação oficial (links em cada passo); confira-os antes de usar. Escrito para Ubuntu Server LTS.
+
+1. **JDK 21.** **[Não testado]** Pelo repositório do Eclipse Temurin (<https://adoptium.net/installation/linux/>):
+
+```bash
+sudo apt install -y wget apt-transport-https gpg
+wget -qO - https://packages.adoptium.net/artifactory/api/gpg/key/public | gpg --dearmor | sudo tee /etc/apt/trusted.gpg.d/adoptium.gpg > /dev/null
+echo "deb https://packages.adoptium.net/artifactory/deb $(awk -F= '/^VERSION_CODENAME/{print$2}' /etc/os-release) main" | sudo tee /etc/apt/sources.list.d/adoptium.list
+sudo apt update
+sudo apt install temurin-21-jdk
+java -version
+```
+
+2. **PostgreSQL 18** pelo repositório oficial do PostgreSQL (<https://www.postgresql.org/download/linux/ubuntu/>). **[Não testado]**
+
+```bash
+sudo apt install -y postgresql-common
+sudo /usr/share/postgresql-common/pgdg/apt.postgresql.org.sh
+sudo apt install postgresql-18
+```
+
+   Depois crie o usuário e o banco como no passo 5.3, trocando o comando de abertura por `sudo -u postgres psql` (o usuário do sistema `postgres` administra o banco). Deixe o PostgreSQL escutando só em `localhost` (é o padrão do pacote; confira `listen_addresses` na documentação do PostgreSQL).
+
+3. **Usuário e pasta do app, sem root.** **[Não testado]** Crie um usuário do sistema sem login (`sudo useradd --system --create-home --home-dir /opt/secquest --shell /usr/sbin/nologin secquest-app`), clone o repositório em `/opt/secquest/secquest` e deixe a pasta `backend/config` legível só por esse usuário (`chmod 700 backend/config`, `chmod 600 backend/config/application-local.properties`).
+
+4. **Gerar o pacote: o equivalente manual do `gerar-pacote.ps1`** (comandos testados no Windows; veja a seção 15; no Linux o `mvnw` precisa de `chmod +x backend/mvnw`, que já vem marcado como executável no Git). **[Não testado]** no Linux:
+
+```bash
+cd frontend && npm ci && npm run lint && npm run build && cd ../backend
+./mvnw -Pempacotar clean package
+jar tf target/secquest-backend-0.1.0.jar | grep -c "BOOT-INF/classes/static/index.html"   # deve mostrar 1
+jar tf target/secquest-backend-0.1.0.jar | grep -c "application-local"                      # deve mostrar 0
+```
+
+   O `pwsh` (PowerShell para Linux) também poderia rodar o `gerar-pacote.ps1` (**[Não testado]**, o script usa `mvnw.cmd`, então use o equivalente acima).
+
+5. **Serviço systemd** (o gerenciador de serviços do Linux), arquivo `/etc/systemd/system/secquest.service`. **[Não testado]** Documentação: <https://www.freedesktop.org/software/systemd/man/latest/systemd.service.html> e <https://www.freedesktop.org/software/systemd/man/latest/systemd.exec.html> (`User=`, `WorkingDirectory=`):
+
+```ini
+[Unit]
+Description=SecQuest
+After=network.target postgresql.service
+
+[Service]
+User=secquest-app
+WorkingDirectory=/opt/secquest/secquest/backend
+ExecStart=/usr/bin/java -jar target/secquest-backend-0.1.0.jar
+Restart=on-failure
+RestartSec=60
+
+[Install]
+WantedBy=multi-user.target
+```
+
+   A `WorkingDirectory` é a pasta `backend`, de onde o Spring lê `config/application-local.properties`. Confira o caminho do `java` com `which java`. Ative e inicie: `sudo systemctl daemon-reload && sudo systemctl enable --now secquest`. Logs: `journalctl -u secquest` (documentação do journalctl: <https://www.freedesktop.org/software/systemd/man/latest/journalctl.html>).
+
+6. **Firewall** bloqueando a entrada. **[Não testado]** O `ufw` do Ubuntu vem desativado (<https://ubuntu.com/server/docs/how-to/security/firewalls/>). Libere só o que precisa (por exemplo o SSH: `sudo ufw allow 22`), consulte `man ufw` para a política padrão de negar entrada e só depois `sudo ufw enable`. As portas 8080 e 5432 **não** devem ser liberadas: o app e o banco escutam só em `localhost`.
+
+7. **Tailscale** (<https://tailscale.com/kb/1031/install-linux>). **[Não testado]**
+
+```bash
+curl -fsSL https://tailscale.com/install.sh | sh
+sudo tailscale up
+tailscale serve --bg --https=8443 8080
+tailscale serve status
+```
+
+   A sintaxe do `serve` está em <https://tailscale.com/kb/1242/tailscale-serve>. `sudo tailscale up` mostra um endereço para autenticar a máquina na sua tailnet. Se o `serve` pedir permissão de administrador, repita-o com `sudo`.
+
+---
+
+## 10. Segurança
+
+**O modelo.** O app **não tem login por desenho**: é de uma pessoa só, e a proteção é de rede. O servidor escuta só em `localhost` e o celular chega pela tailnet. Quem alcança o endereço, tem acesso total. Veja também [SECURITY.md](SECURITY.md) (como reportar um problema).
+
+**Regras que nunca se quebram:**
+
+- **Nunca use `tailscale funnel`.** Ele publica o app na internet aberta, sem login.
+- **Nunca abra a porta 8080 (nem a 5432) no roteador** nem libere-as no firewall.
+- **Nunca mude `server.address`** (em `backend/src/main/resources/application.properties`) de `localhost`.
+- **PostgreSQL só em `localhost`**, com um **usuário dedicado e sem superusuário** (passo 5.3) e uma **senha forte e única**.
+- **Backups fora do repositório** (seção 8). Nunca versione `.env`, `application-local.properties`, dumps, logs nem chaves (o `.gitignore` já cobre os mais comuns).
+- **Nome neutro para a máquina no Tailscale.** O certificado HTTPS que o Tailscale emite entra em logs públicos de transparência de certificados: qualquer pessoa pode ver o nome da máquina e da tailnet. Não use seu nome, empresa ou local de trabalho.
+
+**Se uma senha vazar:** troque a senha do usuário do banco (`\password secquest` no `psql` como administrador), atualize `application-local.properties` (ou as variáveis de ambiente), reinicie o app e faça um backup novo. Se a senha apareceu no Git (mesmo apagada depois), considere-a vazada: troque-a antes de qualquer outra coisa. Se foi a conta do Tailscale, troque a senha dela, saia dos aparelhos que você não reconhece no painel e ative a verificação em duas etapas.
+
+**Limitação conhecida (não corrigida na 1.0):** o app não confere a origem das requisições. Uma página maliciosa aberta no mesmo navegador poderia disparar contra `http://localhost:8080` as poucas rotas `POST` que não têm corpo (usar o descanso e comprar/equipar/remover na Loja), e um ataque de "DNS rebinding" também seria possível. O impacto é baixo (gasta circuitos e o bloqueio semanal; não apaga dados nem vaza o banco), mas é real. A correção (checar `Origin` e `Host`) ficou para uma etapa futura. Enquanto isso: não abra páginas desconhecidas no mesmo navegador em que usa o SecQuest.
+
+---
+
+## 11. Solução de problemas
+
+| Sintoma | Causa | O que fazer |
+| ------- | ----- | ----------- |
+| O app não sobe e o log diz que a porta 8080 já está em uso | Já há um app (ou outro programa) na 8080 | Descubra o dono: `Get-NetTCPConnection -State Listen -LocalPort 8080 \| Select-Object OwningProcess`, confira com `Get-Process -Id <PID>` e, se for o SecQuest antigo, pare **por PID** (6.1). Nunca por nome. |
+| `/api/saude` responde 503 com `"banco":"falha"` | O PostgreSQL parou ou a senha/URL está errada | Confira se o serviço do PostgreSQL está rodando e se `application-local.properties` está certo. O 503 chega em cerca de 3 s. Com o banco parado **antes** de subir, o app nem inicia (o Flyway precisa do banco). |
+| O app não conecta (erro de autenticação) com senha que "está certa" | Senha com barra invertida ou acento no `.properties` | Use uma senha sem `\` e sem acento (ou escreva `\\`). Alternativa: variáveis de ambiente `SECQUEST_DB_*` (5.4). |
+| `gerar-pacote.ps1` falha ao apagar `backend\target` | O `.jar` está em execução e o Windows o trava | Pare o app antes (6.2) e rode de novo. |
+| `npm ci` falha por arquivo travado ou em uso | Há um `npm run dev` aberto travando arquivos | Feche o `npm run dev` e rode de novo. |
+| O celular continua mostrando a tela antiga | O PWA ainda não pegou a versão nova | Feche e abra o app duas vezes; se persistir, **Forçar parada** e abra de novo (7.4). |
+| `tailscale serve status` não mostra nada **[Não reproduzido]** | O `serve` não está configurado nesta máquina | Rode de novo `tailscale serve --bg --https=8443 8080` com o app rodando (7.2). |
+| Uma janela do PowerShell vazia aparece ao entrar no Windows | É o `powershell.exe` do Agendador, que espera o app terminar | Pode minimizar ou fechar: o app continua (6.3). |
+| Não sei onde estão os logs | O início automático grava fora do repositório | `%LOCALAPPDATA%\SecQuest\logs` (6.3). Com `java -jar` manual, os logs saem na própria janela. |
+| `Migration checksum mismatch` ao subir {{FLYWAY_REPRODUZIDO}} | Uma migração `V1` a `V8` foi editada depois de aplicada, ou o banco veio de outra versão | **Nunca edite `V1` a `V8`.** Restaure o arquivo original da migração (`git checkout -- backend/src/main/resources/db/migration`) e gere o pacote de novo. Mudança de tabela vira uma migração **nova** (`V9`, `V10`...). |
+| `UnsupportedClassVersionError` ou "class file version" ao subir {{JAVA_REPRODUZIDO}} | O `java` do terminal é mais antigo que o 21 | `java -version` deve mostrar 21. Instale o JDK 21 ou aponte `JAVA_HOME` para ele. |
+| `.\scripts\...ps1` "a execução de scripts foi desabilitada" | Política de execução do PowerShell | `Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass` na janela atual. |
+
+---
+
+## 12. Como testar
+
+Na pasta `backend` (107 testes do backend, contra um banco H2 em memória: **não tocam o seu PostgreSQL**):
+
+```powershell
+cd backend
+.\mvnw.cmd test
+```
+
+Deve terminar com `Tests run: 107, Failures: 0, Errors: 0` e `BUILD SUCCESS`. Na pasta `frontend` (lint e build da tela):
+
+```powershell
+cd frontend
+npm ci
+npm run lint
+npm run build
+```
+
+O `lint` não deve mostrar erros e o `build` deve terminar sem erros de TypeScript, gerando `frontend\dist`. O `gerar-pacote.ps1` já roda tudo isso.
+
+---
+
+## 13. API, telas, estrutura e stack
+
+| Componente   | Tecnologia                               |
+| ------------ | ---------------------------------------- |
+| **Backend**  | Java 21, Spring Boot 4.2.0, Spring Data JPA, Maven Wrapper |
+| **Banco**    | PostgreSQL 18, Flyway (H2 nos testes)    |
+| **Frontend** | React 19, Vite 8, TypeScript, PWA        |
+
+- **API:** 22 rotas, todas só de leitura, criação e edição (não existe rota de apagar). A tabela completa está em [docs/api-e-telas.md](docs/api-e-telas.md). Para conferir que o app está no ar: `GET /api/saude`.
+- **Telas** (iguais ao protótipo): abas Missões, Logs, Perfil e Loja; telas internas Iniciar atividade, Cronômetro, Tempo manual, Concluídas e Conquistas; modal da atividade.
+- **Migrações:** `V1` a `V8`. Só acrescentam; nunca edite uma já aplicada.
+- **Artes:** os 20 avatares, as 50 conquistas, os 31 badges e os 2 bônus de XP ficam em `frontend/src/arte/` (WebP). Manifestos com SHA-256, scripts e prévias em `docs/arte/`. Os PNG mestres **não** estão no repositório. Licença das artes: seção 16.
+
+---
+
+## 14. Etapas e roteiro
 
 | Etapa | Descrição                                  | Status    | Documento                                        |
 | ----- | ------------------------------------------ | --------- | ------------------------------------------------ |
@@ -31,282 +606,47 @@
 | 05    | Avatares finais (20 WebP, um por rank) | Concluída | [05-avatares-finais.md](docs/etapas/05-avatares-finais.md) |
 | 05B   | Arte final de 50 conquistas, 31 badges e 2 bônus de XP (WebP) | Concluída | [05b-arte-conquistas-badges.md](docs/etapas/05b-arte-conquistas-badges.md) |
 | 07    | Fechamento do SecQuest 1.0: uso diário e início automático com o Windows | Concluída | [07-fechamento.md](docs/etapas/07-fechamento.md) |
+| 08    | README público, preparação de segurança e teste de clone limpo | Em conferência | [08-documentacao-publica.md](docs/etapas/08-documentacao-publica.md) |
 
-O inventário de itens do protótipo e o status de cada um estão em [paridade-prototipo.md](docs/paridade-prototipo.md). **A versão 1.0 é a Etapa 07**: o app já faz tudo o que é preciso para o uso diário (registro de atividades com cronômetro, missões do dia, ofensiva e bloqueio semanal, circuitos, Loja com badges e bônus de XP, 50 conquistas, 20 avatares e ranks, no PC e no celular). O número 06 fica reservado para o quiz e a trilha, que entram numa atualização futura; por isso a 1.0 é a Etapa 07.
+O inventário de itens do protótipo e o status de cada um estão em [paridade-prototipo.md](docs/paridade-prototipo.md). **A versão 1.0 é a Etapa 07**; o número 06 fica reservado para o quiz e a trilha.
 
 ### Fora da 1.0 / Futuro
 
 | Item | Do que depende |
 | ---- | -------------- |
-| Etapa 05C: ícones do app (PWA, item A6 da matriz) | Das imagens finais, que são do Galdino. Não bloqueia a 1.0. |
-| Atualização futura: quiz e trilha de aprendizado | De o Galdino decidir o conteúdo e o formato. Hoje não há tela, botão nem texto que prometa essas funções. |
-| Atualização futura: aviso diário (notificação) | De o Galdino decidir horário e canal do aviso. |
-| Atualização futura: servidor próprio (notebook) | De o Galdino preparar o equipamento. Hoje o app roda no PC dele. |
-| Atualização futura: backup automático | De o Galdino decidir onde guardar e com que frequência. Hoje o backup é manual (seção 5.9). |
-
-**Avatares:** os 20 WebP que o app usa ficam em `frontend/src/arte/` (`avatar-01.webp` a `avatar-20.webp`). O manifesto com o SHA-256, os scripts que os geram e a prévia ficam em `docs/arte/avatares/`. Os PNG mestres **não** vão ao Git: ficam fora do repositório, em `referencia\avatares\png\`.
-
-**Conquistas, badges e bônus de XP:** os 83 WebP (50 ícones de conquista `conquista-<id>.webp`, 31 badges `badge-<id>.webp` e 2 imagens de bônus de XP `bonus-xp-x2.webp` e `bonus-xp-x3.webp`) ficam em `frontend/src/arte/loja/`; o troféu continua o `icone-trophy.svg` do protótipo. O manifesto com o SHA-256 (e o ajuste vertical do badge equipado), o script que gera os WebP e as prévias ficam em `docs/arte/loja/`. Os PNG mestres **não** vão ao Git: ficam fora do repositório, nas pastas `Achiviments\` (conquistas) e `Badges\` (badges) do Galdino.
+| Etapa 05C: ícones do app (PWA, item A6 da matriz) | Das imagens finais, que são do Galdino. Os ícones atuais são provisórios. |
+| Atualização futura: quiz e trilha de aprendizado | De o Galdino decidir o conteúdo e o formato. |
+| Atualização futura: aviso diário (notificação) | De o Galdino decidir horário e canal. |
+| Atualização futura: servidor próprio (notebook) | De o Galdino escolher o sistema e preparar o equipamento (seção 9). |
+| Atualização futura: backup automático | De o Galdino decidir onde guardar e com que frequência. Hoje o backup é manual (seção 8). |
+| Atualização futura: checagem de `Origin`/`Host` nas rotas `POST` | Aprovação do Galdino (seção 10, "Limitação conhecida"). |
 
 ---
 
-## 3. Stack
+## 15. O que foi testado e o que não foi
 
-| Componente   | Tecnologia                               |
-| ------------ | ---------------------------------------- |
-| **Backend**  | Java 21, Spring Boot 4.2.0, Spring Data JPA, Maven Wrapper |
-| **Banco**    | PostgreSQL 18, Flyway (H2 nos testes)    |
-| **Frontend** | React 19, Vite 8, TypeScript, PWA        |
-
-### Estrutura
-
-```
-secquest/
-  backend/       Spring Boot
-  backend/config/  Configuração local do banco (o arquivo real não é versionado)
-  frontend/      React + Vite + TypeScript (PWA)
-  scripts/       gerar-pacote.ps1 (gera o .jar completo) e inicio-automatico.ps1 (início com o Windows)
-  docs/etapas/   Documentação de cada etapa
-  docs/arte/     Manifesto, scripts e prévias dos avatares e das conquistas e badges (os PNG mestres ficam fora)
-```
+| O que | Resultado | Quando e onde |
+| ----- | --------- | ------------- |
+| 107 testes do backend, lint e build do frontend | Passam | Etapa 08, 31/12/2026, Windows 11, JDK 21.0.13, Node 24.18 |
+| Instalação do zero seguindo este README (clone limpo, banco temporário, app na porta de teste) | {{RES_CLONE}} | 31/12/2026, Windows 11, PostgreSQL 18.4 temporário |
+| `gerar-pacote.ps1` e o equivalente manual (5.5): jar com tela e sem `application-local.properties` | {{RES_MANUAL}} | 31/12/2026, Windows 11 |
+| Backup (`pg_dump`), restauração (`pg_restore`) e migração entre dois bancos (8.3), com dados criados pelo app de teste | {{RES_MIGRACAO}} | 31/12/2026, dois clusters PostgreSQL 18.4 temporários no mesmo PC |
+| Uso real no PC, Android (PWA via Tailscale), Loja, conquistas, ofensiva | Funciona; conferido pelo autor | Etapas 03 a 07, PC e celular Android (Brave/Chrome) |
+| Início automático: `-Instalar`, `-Iniciar`, `-Parar`, ao entrar no Windows, janela do PowerShell fechada com o app no ar | Funciona | 22/12 a 31/12/2026, Windows 11 (PC do autor) |
+| Reinício automático do Agendador após falha; `-Remover`; atualização do pacote com a tarefa instalada (em conjunto) | **[Não testado]** | - |
+| Linux (seção 9.2) e `pwsh` rodando o `gerar-pacote.ps1` | **[Não testado]** | - |
+| iPhone / Safari | **[Não testado]** | - |
+| Transferência do dump por Taildrop ou `scp` | **[Não testado]** | - |
+| Checagem de origem nas rotas `POST` (CSRF/DNS rebinding) | Não implementada; descrita na seção 10 | - |
+| Capturas de tela no README | Pendência opcional do autor | - |
 
 ---
 
-## 4. API e Telas
-
-| Método e rota | O que faz |
-| ------------- | --------- |
-| `GET /api/saude` | Status do servidor e do banco |
-| `GET /api/resumo` | Hoje, fim do dia, XP (com o bônus da Loja), nível, rank, ofensiva, semana, totais, minutos de hoje, circuitos, badge equipado, dias perfeitos e as 3 missões do dia |
-| `GET /api/titulos` | Lista dos 20 títulos |
-| `POST /api/atividades` | Cria uma atividade |
-| `GET /api/atividades?categoria=&concluida=` | Lista atividades, com minutos, sessões e última sessão |
-| `GET /api/atividades/{id}` | Detalhe da atividade e as 6 últimas sessões |
-| `PATCH /api/atividades/{id}` | Edita nome, total e, em Projeto, concluída |
-| `POST /api/registros` | Registra uma sessão no dia de hoje; devolve também o bônus da Loja, as missões cumpridas e os circuitos ganhos |
-| `GET /api/registros/previa?categoria=&minutos=&paginas=` | XP, bônus e circuitos que a sessão daria, sem gravar |
-| `GET /api/registros?mes=AAAA-MM` ou `?dia=AAAA-MM-DD` | Registros, mais recentes primeiro |
-| `PATCH /api/registros/{id}` | Edita minutos e nota |
-| `POST /api/descansos` | Usa o bloqueio semanal hoje |
-| `GET /api/descansos?mes=AAAA-MM` | Dias de descanso do mês |
-| `GET /api/loja` | Saldo, ofensiva, compras da semana e limite, badges, bônus e fila |
-| `POST /api/loja/badges/{id}/comprar`, `/equipar`, `/remover` | Compra (e equipa), equipa ou remove um badge |
-| `POST /api/loja/bonus/{id}/comprar` | Compra um bônus de XP (Megabit ou Gigabit); entra na fila |
-| `GET /api/conquistas` | As 50 conquistas, desbloqueadas e bloqueadas, com progresso |
-| `GET /api/conquistas/novas` | Conquistas ainda não avisadas na tela |
-| `POST /api/conquistas/avisadas` | Marca conquistas como avisadas (204) |
-
-Não há rota para apagar.
-
-**Telas** (iguais ao protótipo): abas Missões, Logs, Perfil e Loja; telas internas Iniciar atividade, Cronômetro, Tempo manual, Concluídas e Conquistas; modal da atividade.
-
-**Migrações:** `V1` a `V4` (Etapas 01 e 02) e `V5` a `V8` (Etapa 04: bônus de XP no registro, dias perfeitos, Loja e conquistas). Só acrescentam; nunca edite uma migração já aplicada.
-
----
-
-## 5. Como Rodar
-
-### 5.1 Pré-requisitos
-
-- JDK 21 ativo no terminal (`java -version` deve mostrar 21)
-- Node.js 24
-- PostgreSQL 18 rodando em `localhost:5432`
-
-### 5.2 Criar o banco e o usuário (uma única vez)
-
-**Passos:**
-
-1. No PowerShell, abrir o `psql` como administrador (pede a senha do usuário `postgres`, definida na instalação do PostgreSQL):
-
-```powershell
-& "C:\Program Files\PostgreSQL\18\bin\psql.exe" -U postgres -h localhost
-```
-
-2. Criar o usuário do app:
-
-```sql
-CREATE ROLE secquest WITH LOGIN;
-```
-
-3. Definir a senha dele (o `psql` pergunta duas vezes e a senha não fica no histórico):
-
-```
-\password secquest
-```
-
-4. Criar o banco, tendo o novo usuário como dono, e sair:
-
-```sql
-CREATE DATABASE secquest OWNER secquest ENCODING 'UTF8';
-\q
-```
-
-5. Conferir o acesso (pede a senha do usuário `secquest`):
-
-```powershell
-& "C:\Program Files\PostgreSQL\18\bin\psql.exe" -U secquest -h localhost -d secquest -c "SELECT current_user, current_database();"
-```
-
-As tabelas são criadas pelo Flyway quando o backend sobe.
-
-### 5.3 Configurar a conexão local
-
-A partir da raiz do projeto:
-
-```powershell
-cd backend\config
-Copy-Item application-local.properties.example application-local.properties
-notepad application-local.properties
-```
-
-Trocar `TROQUE_PELA_SUA_SENHA` pela senha criada no passo 3. O arquivo não é versionado e fica fora do `.jar`. O Spring Boot lê `./config/` a partir da pasta `backend`, onde `mvnw spring-boot:run` e `java -jar` são iniciados. Alternativa sem arquivo: as variáveis de ambiente `SECQUEST_DB_URL`, `SECQUEST_DB_USER` e `SECQUEST_DB_PASSWORD`.
-
-> No formato `.properties`, a barra invertida (`\`) precisa ser escrita em dobro. Evite também acentos na senha.
-
-### 5.4 Subir o backend
-
-```powershell
-cd backend
-.\mvnw.cmd spring-boot:run
-```
-
-Disponível em `http://localhost:8080/api/saude`.
-
-### 5.5 Subir o frontend (em outro terminal)
-
-```powershell
-cd frontend
-npm install
-npm run dev
-```
-
-Abrir `http://localhost:5173`.
-
-### 5.6 Gerar o pacote e rodar o .jar (API e tela juntas)
-
-Na raiz do projeto:
-
-```powershell
-.\scripts\gerar-pacote.ps1
-```
-
-O script roda `npm ci`, lint, build e `mvnw -Pempacotar clean package`, e confere que o jar tem a tela e não tem `application-local.properties`.
-
-> **Para atualizar um app que já está em uso, siga a ordem da seção 5.11:** o `.jar` em execução precisa ser parado antes de gerar o pacote.
-
-Para subir:
-
-```powershell
-cd backend
-java -jar target\secquest-backend-0.1.0.jar
-```
-
-Abrir `http://localhost:8080/`. O backend escuta só em `localhost`.
-
-### 5.7 Acesso pelo celular (Tailscale, só na tailnet)
-
-1. Criar a conta no Tailscale (plano pessoal gratuito) e instalar o cliente no PC e o app no celular, com a mesma conta.
-2. Dar ao PC um nome neutro no painel de administração (ele aparece em um certificado HTTPS público) e, na página **DNS**, conferir **MagicDNS** e **HTTPS Certificates** ligados.
-3. Com o `.jar` rodando: `tailscale serve --bg --https=8443 8080`.
-4. Conferir com `tailscale serve status`: deve aparecer `(tailnet only)`.
-
-O endereço fica `https://<nome-da-maquina>.<nome-da-tailnet>.ts.net:8443/`. Nunca usar `tailscale funnel`: o app não tem login e só pode ser visto dentro da tailnet.
-
-### 5.8 Instalar no Android
-
-Com o Tailscale ligado no celular, abrir o endereço acima (com `https://` e `:8443`) no navegador, usar **Instalar app** ou **Adicionar à tela inicial** e abrir pelo ícone novo. Para funcionar: PC ligado, `.jar` rodando e Tailscale ligado no PC e no celular.
-
-### 5.9 Backup manual do banco
-
-As migrações V1 a V8 já estão aplicadas no banco real. Em atualizações que tragam migração nova, o backup antes continua sendo o procedimento seguro (passo 2 da seção 5.11).
-
-O backup contém todos os estudos; guarde-o fora do repositório (por exemplo `C:\Users\Test_\backups-secquest\`), que nunca entra no Git. O `pg_dump` pede a senha; não a coloque em comando nem em arquivo.
-
-```powershell
-& "C:\Program Files\PostgreSQL\18\bin\pg_dump.exe" -U secquest -h localhost -F c -f C:\Users\Test_\backups-secquest\secquest-AAAA-MM-DD.dump secquest
-```
-
-Restauração em um banco novo (criado antes com `CREATE DATABASE secquest_restaurado OWNER secquest;`):
-
-```powershell
-& "C:\Program Files\PostgreSQL\18\bin\pg_restore.exe" -U secquest -h localhost -d secquest_restaurado --no-owner C:\Users\Test_\backups-secquest\secquest-AAAA-MM-DD.dump
-```
-
-### 5.10 Atualizar o app instalado (PWA)
-
-Depois de gerar um pacote novo e subir o `.jar` (passo 5 da seção 5.11):
-
-1. Fechar o app instalado e abrir de novo. Pode ser preciso abrir duas vezes: a primeira baixa a versão nova, a segunda a mostra.
-2. Se ainda aparecer a tela antiga, usar **Forçar parada** nas informações do app e abrir de novo.
-
-**Defeito corrigido na 03B:** dentro de um `.jar` todo arquivo tem a data de 1980; o servidor respondia "não mudou" para o `sw.js` novo e o app instalado não atualizava. Agora a tela é revalidada pelo conteúdo (ETag, sem `Last-Modified`), com teste de regressão. Detalhes em [03b-fidelidade.md](docs/etapas/03b-fidelidade.md), seção 5.4.
-
-Detalhes e verificações em [03-publicacao-android.md](docs/etapas/03-publicacao-android.md).
-
-### 5.11 Uso diário: subir, parar e atualizar
-
-**Subir** (na pasta `backend`, onde fica `config\application-local.properties`):
-
-```powershell
-cd backend
-java -jar target\secquest-backend-0.1.0.jar
-```
-
-Abrir `http://localhost:8080/`. O acesso pelo celular (5.7) continua guardado no Tailscale; confira com `tailscale serve status`. Para o app subir sozinho ao entrar no Windows, veja a seção 5.12.
-
-**Parar:** `Ctrl+C` na janela onde o `.jar` foi iniciado. Se não souber qual janela é, ache o processo que está na porta 8080 e pare **pelo identificador**, nunca pelo nome (`-Name java` pararia qualquer Java):
-
-```powershell
-Get-NetTCPConnection -State Listen -LocalPort 8080 | Select-Object OwningProcess
-Get-Process -Id <PID>     # conferir que é o java do SecQuest
-Stop-Process -Id <PID>
-```
-
-**Atualizar o app (a ordem correta, escrita só aqui).** No Windows um `.jar` em execução fica travado e não pode ser sobrescrito; o `gerar-pacote.ps1` apaga e recria `backend\target`, então falha se o app estiver no ar. Por isso:
-
-1. **Parar o app** (acima; se o início automático estiver instalado, `.\scripts\inicio-automatico.ps1 -Parar`). Se houver um `npm run dev` aberto, feche também: ele trava arquivos que o `npm ci` precisa trocar.
-2. **Backup**, se a atualização trouxer migração nova (seção 5.9). As migrações V1 a V8 já estão no banco real; sem migração nova, o backup antes não é obrigatório, mas continua sendo o procedimento seguro.
-3. **Gerar o pacote:** `.\scripts\gerar-pacote.ps1` (seção 5.6).
-4. **Subir de novo** (comando acima; com o início automático, `.\scripts\inicio-automatico.ps1 -Iniciar`).
-5. **Atualizar o app no celular** (seção 5.10).
-
-**Backup e restauração:** seção 5.9. Os comandos dela foram testados em cluster temporário na Etapa 03 ([03-publicacao-android.md](docs/etapas/03-publicacao-android.md)).
-
-### 5.12 Início automático com o Windows (opcional)
-
-O script `scripts\inicio-automatico.ps1` usa o Agendador de Tarefas do Windows. A tarefa se chama `SecQuest`, é do seu usuário, dispara ao entrar no Windows e **não precisa de administrador** (se o Windows exigir, o script para e avisa, sem contornar). Ela roda `javaw -jar backend\target\secquest-backend-0.1.0.jar` com a pasta de trabalho `backend` e o caminho completo do `java.exe` resolvido na hora da instalação (o `javaw.exe` fica na mesma pasta e **não cria janela de console**; o `java.exe` criaria, e essa janela aparecia vazia depois de reiniciar o Windows). A configuração do banco vem do mesmo mecanismo de hoje (`backend\config\application-local.properties`, fora do Git); **a tarefa não guarda senha**, nem na linha de comando nem em variável de ambiente.
-
-| Comando (na raiz do projeto) | O que faz |
-| ---------------------------- | --------- |
-| `.\scripts\inicio-automatico.ps1 -Instalar` | Cria a tarefa. Não inicia nada. |
-| `.\scripts\inicio-automatico.ps1 -Status` | Só lê: mostra a tarefa, quem está na porta 8080, os logs, o jar e o java. |
-| `.\scripts\inicio-automatico.ps1 -Iniciar` | Inicia a tarefa agora. Se a 8080 já estiver ocupada, avisa e não faz nada. |
-| `.\scripts\inicio-automatico.ps1 -Parar` | Encerra só o app que a tarefa iniciou, pelo identificador do processo. |
-| `.\scripts\inicio-automatico.ps1 -Remover` | Apaga a tarefa. Não apaga jar, banco nem logs. |
-
-- **Logs** (fora do repositório, em `%LOCALAPPDATA%\SecQuest\logs`): `secquest.log` (saída normal do app, mais uma linha com o código de saída no fim) e `secquest.erro.log` (saída de erro). A cada início, cada um vira `secquest.anterior.log` e `secquest.erro.anterior.log`; só esses quatro ficam. Não há janela para fechar: para encerrar use `-Parar`.
-- **Se o app cair:** o Agendador tenta de novo até 3 vezes, com 1 minuto de intervalo. Depois disso, para: veja o log.
-- **A janela do PowerShell:** depois de entrar no Windows aparece uma janela do PowerShell vazia. É o `powershell.exe` que o Agendador abre para rodar o `-Executar` e ficar esperando o app terminar (o app em si, o `javaw`, não tem janela). Causa provável: o `-WindowStyle Hidden` só esconde o console depois que ele foi criado e, com o Windows Terminal como terminal padrão, o pedido pode ser ignorado. Ela pode ser minimizada ou fechada **sem derrubar o app** (testado pelo Galdino com o app real em 31/12/2026). Depois que ela é fechada, o `-Status` mostra a tarefa `Ready` (e não `Running`), o resultado `3221225786` (código `0xC000013A`, console encerrado) e a 8080 "ocupada pelo app iniciado pela tarefa" com o PID certo; o `-Parar` continua achando o app pelo PID gravado e encerrando só ele. Sem a janela (que é o processo que espera o app), o Agendador não vê mais se o app cai: o reinício automático após falha não vale nesse caso, e o app precisa ser iniciado de novo com `-Iniciar`.
-- **Atualizar o pacote com a tarefa instalada:** `-Parar`, depois `.\scripts\gerar-pacote.ps1`, depois `-Iniciar` (a mesma ordem da seção 5.11).
-- **Como saber que deu certo:** `-Status` mostra a tarefa `Ready` ou `Running`, a porta 8080 "ocupada pelo app iniciado pela tarefa" e o `secquest.log` com a linha de início do Spring Boot (o `secquest.erro.log` costuma ficar vazio); `http://localhost:8080/api/saude` responde.
-- **Não mexe no Tailscale:** o `tailscale serve --bg` já fica guardado no Tailscale. Nunca use `tailscale funnel` nem `tailscale serve reset`.
-
-> **O que foi testado:** a sintaxe do script, o `-Status`, a lógica de início, log e parada com um jar de mentira numa porta de teste (código de saída repassado, rotação do log, PID, `-Parar` só pelo PID, recusa quando a porta está ocupada) e, na prática, em 22/12/2026, o `-Instalar` (sem administrador) e o `-Iniciar` com a 8080 livre (o app subiu, `/api/saude` respondeu 200, log e PID conferidos); em 30/12/2026, o `-Parar` e o `-Iniciar` reais com o `javaw` e, depois de reiniciar o Windows (teste do Galdino), o app subiu sozinho ao entrar e `/api/saude` respondeu 200 no PC (`localhost:8080`) e no celular; em 31/12/2026, o Galdino fechou a janela do PowerShell com o app real e o app continuou funcionando. **Ainda não testados:** o reinício automático após falha, o `-Remover` e a atualização do pacote com a tarefa instalada.
-
----
-
-## 6. Como Testar
-
-```powershell
-cd backend
-.\mvnw.cmd test
-```
-
-```powershell
-cd frontend
-npm run lint
-npm run build
-```
+## 16. Licença e créditos
+
+- **Código:** licença **MIT** ([LICENSE](LICENSE)). Você pode usar, copiar, modificar e distribuir, mantendo o aviso de copyright.
+- **Artes** (avatares, conquistas, badges, bônus de XP e ícones): dedicadas ao **domínio público** com **CC0 1.0 Universal** ([LICENSE-ARTE.md](LICENSE-ARTE.md)). **Ninguém precisa pedir permissão nem dar crédito.** As imagens foram geradas com a ferramenta de criação de imagens do Gemini (Google); a dedicação não cobre marcas ou obras de terceiros, e os termos do serviço que gerou as imagens continuam valendo para quem as usar (detalhes no `LICENSE-ARTE.md`).
+- **Sem garantia:** o projeto é pessoal e é fornecido "como está", sem garantia de nenhum tipo. Relatos de problemas de segurança: [SECURITY.md](SECURITY.md).
 
 ---
 
