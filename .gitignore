@@ -16,3 +16,18 @@ dist/
 *.iml
 .DS_Store
 Thumbs.db
+
+# Backups, chaves e arquivos de runtime (nunca versionar)
+*.dump
+*.backup
+*.bak
+*.sql.gz
+*.pid
+*.pem
+*.key
+*.pfx
+*.p12
+*.jks
+*.keystore
+*.session
+backups-secquest/
