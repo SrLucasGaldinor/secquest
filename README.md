@@ -81,10 +81,10 @@ Notas:
 
 | Medida | Valor | Como foi medido |
 | ------ | ----- | --------------- |
-| Tamanho do `.jar` | {{TAMANHO_JAR}} | `backend\target\secquest-backend-0.1.0.jar` |
-| Clone do repositório (sem `node_modules` nem `target`) | {{TAMANHO_CLONE}} | pasta do clone limpo |
-| `frontend\node_modules` depois do `npm ci` | {{TAMANHO_NODE}} | pasta do clone limpo |
-| Memória do processo Java do app (idle, depois de subir e responder) | {{MEMORIA}} | `WorkingSet` do processo, app com banco de teste |
+| Tamanho do `.jar` | 52,7 MB (55 253 904 bytes) | `backend\target\secquest-backend-0.1.0.jar` |
+| Clone do repositório (sem `node_modules` nem `target`) | 5,5 MB de arquivos mais 6,4 MB de histórico do Git (`.git`) | pasta do clone limpo |
+| `frontend\node_modules` depois do `npm ci` | 148,8 MB | pasta do clone limpo |
+| Memória do processo Java do app (idle, depois de subir e responder) | cerca de 294 MB (`WorkingSet`) logo depois de subir e atender algumas requisições; o Java usa mais conforme o uso | `WorkingSet` do processo, app com banco de teste |
 
 ---
 
@@ -542,7 +542,7 @@ tailscale serve status
 
 | Sintoma | Causa | O que fazer |
 | ------- | ----- | ----------- |
-| O app não sobe e o log diz que a porta 8080 já está em uso | Já há um app (ou outro programa) na 8080 | Descubra o dono: `Get-NetTCPConnection -State Listen -LocalPort 8080 \| Select-Object OwningProcess`, confira com `Get-Process -Id <PID>` e, se for o SecQuest antigo, pare **por PID** (6.1). Nunca por nome. |
+| O app não sobe e o log diz que a porta 8080 já está em uso | Já há um app (ou outro programa) na 8080 | Descubra o dono: `Get-NetTCPConnection -State Listen -LocalPort 8080 \| Select-Object OwningProcess`, confira com `Get-Process -Id <PID>` e, se for o SecQuest antigo, pare **por PID** (6.1). Nunca por nome. Para rodar em **outra porta** (por exemplo para testar sem parar o app em uso), acrescente `--server.port=<porta>` ao `java -jar`. |
 | `/api/saude` responde 503 com `"banco":"falha"` | O PostgreSQL parou ou a senha/URL está errada | Confira se o serviço do PostgreSQL está rodando e se `application-local.properties` está certo. O 503 chega em cerca de 3 s. Com o banco parado **antes** de subir, o app nem inicia (o Flyway precisa do banco). |
 | O app não conecta (erro de autenticação) com senha que "está certa" | Senha com barra invertida ou acento no `.properties` | Use uma senha sem `\` e sem acento (ou escreva `\\`). Alternativa: variáveis de ambiente `SECQUEST_DB_*` (5.4). |
 | `gerar-pacote.ps1` falha ao apagar `backend\target` | O `.jar` está em execução e o Windows o trava | Pare o app antes (6.2) e rode de novo. |
@@ -551,8 +551,8 @@ tailscale serve status
 | `tailscale serve status` não mostra nada **[Não reproduzido]** | O `serve` não está configurado nesta máquina | Rode de novo `tailscale serve --bg --https=8443 8080` com o app rodando (7.2). |
 | Uma janela do PowerShell vazia aparece ao entrar no Windows | É o `powershell.exe` do Agendador, que espera o app terminar | Pode minimizar ou fechar: o app continua (6.3). |
 | Não sei onde estão os logs | O início automático grava fora do repositório | `%LOCALAPPDATA%\SecQuest\logs` (6.3). Com `java -jar` manual, os logs saem na própria janela. |
-| `Migration checksum mismatch` ao subir {{FLYWAY_REPRODUZIDO}} | Uma migração `V1` a `V8` foi editada depois de aplicada, ou o banco veio de outra versão | **Nunca edite `V1` a `V8`.** Restaure o arquivo original da migração (`git checkout -- backend/src/main/resources/db/migration`) e gere o pacote de novo. Mudança de tabela vira uma migração **nova** (`V9`, `V10`...). |
-| `UnsupportedClassVersionError` ou "class file version" ao subir {{JAVA_REPRODUZIDO}} | O `java` do terminal é mais antigo que o 21 | `java -version` deve mostrar 21. Instale o JDK 21 ou aponte `JAVA_HOME` para ele. |
+| `Migration checksum mismatch` ao subir  (reproduzido em 31/12/2026 com banco temporário) | Uma migração `V1` a `V8` foi editada depois de aplicada, ou o banco veio de outra versão | **Nunca edite `V1` a `V8`.** Restaure o arquivo original da migração (`git checkout -- backend/src/main/resources/db/migration`) e gere o pacote de novo. Mudança de tabela vira uma migração **nova** (`V9`, `V10`...). |
+| `UnsupportedClassVersionError` ou "class file version" ao subir  **[Não reproduzido]** | O `java` do terminal é mais antigo que o 21 | `java -version` deve mostrar 21. Instale o JDK 21 ou aponte `JAVA_HOME` para ele. |
 | `.\scripts\...ps1` "a execução de scripts foi desabilitada" | Política de execução do PowerShell | `Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass` na janela atual. |
 
 ---
@@ -628,9 +628,9 @@ O inventário de itens do protótipo e o status de cada um estão em [paridade-p
 | O que | Resultado | Quando e onde |
 | ----- | --------- | ------------- |
 | 107 testes do backend, lint e build do frontend | Passam | Etapa 08, 31/12/2026, Windows 11, JDK 21.0.13, Node 24.18 |
-| Instalação do zero seguindo este README (clone limpo, banco temporário, app na porta de teste) | {{RES_CLONE}} | 31/12/2026, Windows 11, PostgreSQL 18.4 temporário |
-| `gerar-pacote.ps1` e o equivalente manual (5.5): jar com tela e sem `application-local.properties` | {{RES_MANUAL}} | 31/12/2026, Windows 11 |
-| Backup (`pg_dump`), restauração (`pg_restore`) e migração entre dois bancos (8.3), com dados criados pelo app de teste | {{RES_MIGRACAO}} | 31/12/2026, dois clusters PostgreSQL 18.4 temporários no mesmo PC |
+| Instalação do zero seguindo este README (clone limpo, banco temporário, app na porta de teste) | Passou: banco e usuário (5.3), configuração (5.4), `gerar-pacote.ps1` (107 testes, `BUILD SUCCESS`), subir (5.6) e `/api/saude` com `status: ok` e `banco: ok` (5.7) | 31/12/2026, Windows 11, PostgreSQL 18.4 temporário |
+| `gerar-pacote.ps1` e o equivalente manual (5.5): jar com tela e sem `application-local.properties` | Passou: o equivalente manual gerou um `.jar` com o mesmo SHA-256 do gerado pelo script (474 entradas, com `static/index.html` e sem `application-local.properties`) | 31/12/2026, Windows 11 |
+| Backup (`pg_dump`), restauração (`pg_restore`) e migração entre dois bancos (8.3), com dados criados pelo app de teste | Passou: dados criados pela API (2 atividades, 3 registros), dump, restauração em banco vazio, contagens iguais nas 9 tabelas, app subiu no banco restaurado (`/api/saude` ok, Flyway "up to date") | 31/12/2026, dois clusters PostgreSQL 18.4 temporários no mesmo PC |
 | Uso real no PC, Android (PWA via Tailscale), Loja, conquistas, ofensiva | Funciona; conferido pelo autor | Etapas 03 a 07, PC e celular Android (Brave/Chrome) |
 | Início automático: `-Instalar`, `-Iniciar`, `-Parar`, ao entrar no Windows, janela do PowerShell fechada com o app no ar | Funciona | 22/12 a 31/12/2026, Windows 11 (PC do autor) |
 | Reinício automático do Agendador após falha; `-Remover`; atualização do pacote com a tarefa instalada (em conjunto) | **[Não testado]** | - |
