@@ -11,7 +11,7 @@
 | **Ambiente**          | Aplicação local (Windows 11 testado; Linux como roteiro não testado), uso pessoal, sem login |
 | **Versão**            | 1.0 (Etapa 07)                                              |
 | **Licença**           | Código: MIT ([LICENSE](LICENSE)). Artes: domínio público, CC0 1.0 ([LICENSE-ARTE.md](LICENSE-ARTE.md)) |
-| **Status**            | Em uso diário; documentação pública concluída (Etapa 08); dependências atualizadas (Etapa 09) |
+| **Status**            | Em uso diário; documentação pública concluída (Etapa 08); dependências atualizadas (Etapa 09); proteção contra requisições de outros sites em conferência (Etapa 10) |
 
 ---
 
@@ -309,7 +309,9 @@ No Windows, um `.jar` em execução fica travado e não pode ser sobrescrito. O 
 3. **Backup**, se a atualização trouxer migração nova (seção 8.1). Sem migração nova o backup não é obrigatório, mas continua sendo o procedimento seguro.
 4. **Gerar o pacote:** `.\scripts\gerar-pacote.ps1`.
 5. **Subir de novo** (6.1; com o início automático, `.\scripts\inicio-automatico.ps1 -Iniciar`).
-6. **Atualizar o app no celular** (7.4).
+6. **Atualizar o app no celular** (7.5).
+
+**Ao atualizar da Etapa 09 para a 10 (ou mais nova):** antes do passo 5, acrescente o nome da máquina no Tailscale à lista de nomes permitidos (7.3). Sem isso o PC continua funcionando, mas o celular passa a receber `403`.
 
 ### 6.3 Início automático com o Windows (opcional)
 
@@ -359,11 +361,31 @@ https://<nome-da-maquina>.<nome-da-tailnet>.ts.net:8443/
 
 `<nome-da-maquina>` é o nome neutro do passo 7.1 e `<nome-da-tailnet>` é o nome da sua tailnet, ambos mostrados pelo próprio Tailscale (o `tailscale serve status` imprime o endereço pronto). **Nunca use `tailscale funnel`** (publicaria o app na internet, sem login) nem `tailscale serve reset`.
 
-### 7.3 Instalar no Android
+### 7.3 Liberar o nome da máquina (obrigatório para o celular)
+
+Desde a Etapa 10, o app confere o cabeçalho `Host` de cada requisição (o nome do servidor que o navegador está acessando) e só aceita `localhost`, `127.0.0.1`, `[::1]` e os nomes que você listar. Isso barra o "DNS rebinding" (seção 10). **Sem este passo, o celular recebe `403` com o texto "o nome deste servidor não está na lista permitida"**; no PC, em `http://localhost:8080`, nada muda.
+
+1. **Descubra o nome.** É a parte do endereço do passo 7.2 entre `https://` e `:8443`, a mesma que você digita no celular: `<nome-da-maquina>.<nome-da-tailnet>.ts.net`. Só o nome: sem `https://`, sem `:8443` e sem barra. Nunca use `*`.
+2. **Coloque o nome na configuração**, de um destes dois jeitos (vale o mesmo para vários nomes: separe por vírgula):
+   - **No arquivo** `backend\config\application-local.properties` (o mesmo da seção 5.4, que não vai para o Git), acrescente uma linha. O modelo está comentado no `.example`:
+
+   ```
+   app.hosts-permitidos=<nome-da-maquina>.<nome-da-tailnet>.ts.net
+   ```
+
+   - **Ou pela variável de ambiente** `SECQUEST_HOSTS_PERMITIDOS`, com o mesmo valor (por exemplo, na janela do PowerShell antes de subir o app: `$env:SECQUEST_HOSTS_PERMITIDOS = '<nome-da-maquina>.<nome-da-tailnet>.ts.net'`).
+3. **Reinicie o app** (6.1; com o início automático: `-Parar` e depois `-Iniciar`). A lista só é lida na partida.
+4. **Confira.** Abra o endereço do passo 7.2 no celular: a tela deve carregar. Se aparecer `403`, abra o log (`%LOCALAPPDATA%\SecQuest\logs\secquest.log`) e procure a linha `Requisição recusada: Host '...' fora da lista`: ela mostra o nome exato que o servidor recebeu. Copie esse nome para a lista (passo 2) e reinicie.
+
+Se você escrever uma entrada inválida (vazia, com `*`, `://`, `/` ou espaço), o app **ignora** a entrada, avisa no log (`app.hosts-permitidos: entrada ... ignorada`) e sobe normalmente.
+
+**Esse nome não pode ir para o Git, para capturas de tela públicas nem para issues.** O arquivo `application-local.properties` já é ignorado pelo Git; o `.example` só leva o marcador.
+
+### 7.4 Instalar no Android
 
 Com o Tailscale ligado no celular, abra o endereço acima (com `https://` e `:8443`) no navegador (testado no Brave e no Chrome para Android), use **Instalar app** ou **Adicionar à tela inicial** e abra pelo ícone novo. Para funcionar: PC ligado, app rodando e Tailscale ligado no PC e no celular. Em iPhone: **[Não testado]**.
 
-### 7.4 Atualizar o app no celular
+### 7.5 Atualizar o app no celular
 
 Depois de gerar um pacote novo e subir o `.jar` (passo 5 da seção 6.2):
 
@@ -429,7 +451,7 @@ Na máquina nova, rode o mesmo comando no arquivo copiado: **as duas sequências
 5. **Máquina nova:** instale PostgreSQL 18, crie o usuário e o banco **vazio** (passo 5.3, com senha nova) e **restaure** (8.2, mas usando o nome `secquest` no `CREATE DATABASE` e no `-d`, porque o app procura o banco `secquest`).
 6. **Confira as contagens** com o mesmo comando do passo 2: **devem ser iguais** às anotadas, tabela por tabela.
 7. **Configure** (5.4, senha nova) e **suba o app** na máquina nova (5.6). Confira `/api/saude` (5.7). O Flyway vê que as migrações já foram aplicadas e não muda nada.
-8. **Tailscale na máquina nova** (seção 7): instale, nome neutro, `tailscale serve`. Se o endereço mudou (nome da máquina diferente), **o PWA precisa ser reinstalado no celular**: o app instalado é preso ao endereço antigo e não "se muda" sozinho.
+8. **Tailscale na máquina nova** (seção 7): instale, nome neutro, `tailscale serve`, e **atualize `app.hosts-permitidos` (7.3) com o nome da máquina nova**: o nome no Tailscale muda e, sem isso, o celular recebe `403`. Se o endereço mudou (nome da máquina diferente), **o PWA precisa ser reinstalado no celular**: o app instalado é preso ao endereço antigo e não "se muda" sozinho.
 9. **Só depois de tudo conferido**, desligue o app na máquina antiga e mantenha o `.dump` guardado por um tempo.
 
 **Nunca deixe duas instâncias gravando ao mesmo tempo** (uma em cada máquina): os dois bancos passariam a ter dados diferentes e não existe junção automática. A migração é "mudança", não "cópia". Se o celular apontar para a máquina antiga por engano, você registra estudos num banco que vai ser abandonado.
@@ -515,13 +537,15 @@ tailscale serve --bg --https=8443 8080
 tailscale serve status
 ```
 
+   Depois, **[Não testado]** no Linux, acrescente o nome da máquina no Tailscale à lista permitida (7.3): coloque a linha `app.hosts-permitidos=<nome-da-maquina>.<nome-da-tailnet>.ts.net` em `config/application-local.properties` (dentro da pasta `backend`, a `WorkingDirectory` do serviço) e reinicie com `sudo systemctl restart secquest`. Sem isso o celular recebe `403`.
+
    A sintaxe do `serve` está em <https://tailscale.com/kb/1242/tailscale-serve>. `sudo tailscale up` mostra um endereço para autenticar a máquina na sua tailnet. Se o `serve` pedir permissão de administrador, repita-o com `sudo`.
 
 ---
 
 ## 10. Segurança
 
-**O modelo.** O app **não tem login por desenho**: é de uma pessoa só, e a proteção é de rede. O servidor escuta só em `localhost` e o celular chega pela tailnet. Quem alcança o endereço, tem acesso total. Veja também [SECURITY.md](SECURITY.md) (como reportar um problema).
+**O modelo.** O app **não tem login por desenho**: é de uma pessoa só, e a proteção é de rede e de origem. O servidor escuta só em `localhost` e o celular chega pela tailnet. Quem alcança o endereço, tem acesso total ao app. Desde a Etapa 10, o app também confere **de onde vem cada requisição** (veja "Proteção contra requisições de outros sites", abaixo). Veja também [SECURITY.md](SECURITY.md) (como reportar um problema).
 
 **Regras que nunca se quebram:**
 
@@ -534,7 +558,24 @@ tailscale serve status
 
 **Se uma senha vazar:** troque a senha do usuário do banco (`\password secquest` no `psql` como administrador), atualize `application-local.properties` (ou as variáveis de ambiente), reinicie o app e faça um backup novo. Se a senha apareceu no Git (mesmo apagada depois), considere-a vazada: troque-a antes de qualquer outra coisa. Se foi a conta do Tailscale, troque a senha dela, saia dos aparelhos que você não reconhece no painel e ative a verificação em duas etapas.
 
-**Limitação conhecida (não corrigida na 1.0):** o app não confere a origem das requisições. Uma página maliciosa aberta no mesmo navegador poderia disparar contra `http://localhost:8080` as poucas rotas `POST` que não têm corpo (usar o descanso e comprar/equipar/remover na Loja), e um ataque de "DNS rebinding" também seria possível. O impacto é baixo (gasta circuitos e o bloqueio semanal; não apaga dados nem vaza o banco), mas é real. A correção (checar `Origin` e `Host`) ficou para uma etapa futura. Enquanto isso: não abra páginas desconhecidas no mesmo navegador em que usa o SecQuest.
+### Proteção contra requisições de outros sites (Etapa 10)
+
+Como não há login, a única prova de que um pedido é legítimo é de onde ele vem. O filtro `ProtecaoDeOrigem` (em `backend/src/main/java/com/secquest/http/`) confere duas coisas:
+
+| Ataque | Como funciona | O que o filtro faz |
+| ------ | ------------- | ------------------ |
+| **DNS rebinding** | O atacante usa um domínio dele que passa a apontar para `127.0.0.1`; o navegador trata o app local como "do mesmo site" da página dele e ela consegue **ler e alterar** os dados. | **Regra 1, em toda requisição:** o cabeçalho `Host` precisa ser `localhost`, `127.0.0.1`, `[::1]` ou um nome da lista `app.hosts-permitidos` (7.3). Qualquer outro recebe `403`. |
+| **CSRF** (requisição forjada entre sites) | Uma página maliciosa faz o navegador enviar um `POST` ou `PATCH` para `http://localhost:8080` (por exemplo, usar o descanso ou comprar na Loja). | **Regra 2, só em `POST`, `PUT`, `PATCH` e `DELETE`:** vale o cabeçalho `Sec-Fetch-Site` (só `same-origin` ou `none` passam); se ele não existir, vale o `Origin` (o nome da máquina precisa ser o do `Host`). Sem nenhum dos dois, o pedido não veio de um navegador (curl, scripts) e passa. Outro site recebe `403`. |
+
+Toda resposta também leva `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY` e `Content-Security-Policy: frame-ancestors 'none'`, que impedem a tela de ser aberta dentro de um quadro (iframe) de outro site (clickjacking). **Não há CORS** de propósito: sem `Access-Control-Allow-Origin`, outro site não consegue ler as respostas. Não há Spring Security, token, sessão nem cookie.
+
+**O que a proteção não cobre (riscos residuais):**
+
+- Um navegador muito antigo, sem `Sec-Fetch-Site`, cai na regra do `Origin`, que compara **só o nome da máquina** e não a porta: outro programa no mesmo nome de máquina e em outra porta passaria nesse caso.
+- Clientes que não são navegador (curl, scripts) não são restringidos.
+- Quem já tem acesso à tailnet e à porta continua podendo usar o app, porque não há login.
+
+Se o celular receber `403` depois de configurar o Tailscale, veja 7.3 e a seção 11.
 
 ---
 
@@ -547,7 +588,9 @@ tailscale serve status
 | O app não conecta (erro de autenticação) com senha que "está certa" | Senha com barra invertida ou acento no `.properties` | Use uma senha sem `\` e sem acento (ou escreva `\\`). Alternativa: variáveis de ambiente `SECQUEST_DB_*` (5.4). |
 | `gerar-pacote.ps1` falha ao apagar `backend\target` | O `.jar` está em execução e o Windows o trava | Pare o app antes (6.2) e rode de novo. |
 | `npm ci` falha por arquivo travado ou em uso | Há um `npm run dev` aberto travando arquivos | Feche o `npm run dev` e rode de novo. |
-| O celular continua mostrando a tela antiga | O PWA ainda não pegou a versão nova | Feche e abra o app duas vezes; se persistir, **Forçar parada** e abra de novo (7.4). |
+| `403` com o texto "o nome deste servidor não está na lista permitida" (no celular, pelo endereço do Tailscale) | O nome da máquina no Tailscale não está em `app.hosts-permitidos` (o PC por `localhost` continua funcionando) | Abra `%LOCALAPPDATA%\SecQuest\logs\secquest.log`, ache a linha `Requisição recusada: Host '...' fora da lista` e acrescente esse nome (só o nome, sem `https://` e sem porta) em `app.hosts-permitidos` (7.3). Reinicie o app. |
+| `403` com o texto "Requisição bloqueada: ela não veio desta página" ao usar um `POST` | O navegador disse que o pedido veio de outro site (`Sec-Fetch-Site: cross-site`), ou o `Origin` não bate com o `Host` | Abra o app pelo endereço dele (`http://localhost:8080` ou o do Tailscale), não por outra página. Se vier de um script seu, use `curl` sem `Origin` ou com o `Origin` igual ao `Host`. |
+| O celular continua mostrando a tela antiga | O PWA ainda não pegou a versão nova | Feche e abra o app duas vezes; se persistir, **Forçar parada** e abra de novo (7.5). |
 | `tailscale serve status` não mostra nada **[Não reproduzido]** | O `serve` não está configurado nesta máquina | Rode de novo `tailscale serve --bg --https=8443 8080` com o app rodando (7.2). |
 | Uma janela do PowerShell vazia aparece ao entrar no Windows | É o `powershell.exe` do Agendador, que espera o app terminar | Pode minimizar ou fechar: o app continua (6.3). |
 | Não sei onde estão os logs | O início automático grava fora do repositório | `%LOCALAPPDATA%\SecQuest\logs` (6.3). Com `java -jar` manual, os logs saem na própria janela. |
@@ -559,14 +602,14 @@ tailscale serve status
 
 ## 12. Como testar
 
-Na pasta `backend` (107 testes do backend, contra um banco H2 em memória: **não tocam o seu PostgreSQL**):
+Na pasta `backend` (243 testes do backend, contra um banco H2 em memória: **não tocam o seu PostgreSQL**):
 
 ```powershell
 cd backend
 .\mvnw.cmd test
 ```
 
-Deve terminar com `Tests run: 107, Failures: 0, Errors: 0` e `BUILD SUCCESS`. Na pasta `frontend` (lint e build da tela):
+Deve terminar com `Tests run: 243, Failures: 0, Errors: 0` e `BUILD SUCCESS` (alguns testes da tela aparecem como `Skipped` quando o pacote não foi montado com o perfil `empacotar`; com a tela empacotada, nenhum fica ignorado). Na pasta `frontend` (lint e build da tela):
 
 ```powershell
 cd frontend
@@ -587,7 +630,7 @@ O `lint` não deve mostrar erros e o `build` deve terminar sem erros de TypeScri
 | **Banco**    | PostgreSQL 18, Flyway (H2 nos testes)    |
 | **Frontend** | React 19, Vite 8, TypeScript, PWA        |
 
-- **API:** 22 rotas, todas só de leitura, criação e edição (não existe rota de apagar). A tabela completa está em [docs/api-e-telas.md](docs/api-e-telas.md). Para conferir que o app está no ar: `GET /api/saude`.
+- **API:** 22 rotas, todas só de leitura, criação e edição (não existe rota de apagar). A tabela completa está em [docs/api-e-telas.md](docs/api-e-telas.md). Para conferir que o app está no ar: `GET /api/saude`. Qualquer rota (e a tela) responde `403` em texto simples se o `Host` não estiver na lista permitida, e as rotas que alteram dados respondem `403` se o pedido vier de outro site (seção 10).
 - **Telas** (iguais ao protótipo): abas Missões, Logs, Perfil e Loja; telas internas Iniciar atividade, Cronômetro, Tempo manual, Concluídas e Conquistas; modal da atividade.
 - **Migrações:** `V1` a `V8`. Só acrescentam; nunca edite uma já aplicada.
 - **Artes:** os 20 avatares, as 50 conquistas, os 31 badges e os 2 bônus de XP ficam em `frontend/src/arte/` (WebP). Manifestos com SHA-256, scripts e prévias em `docs/arte/`. Os PNG mestres **não** estão no repositório. Licença das artes: seção 16.
@@ -608,6 +651,7 @@ O `lint` não deve mostrar erros e o `build` deve terminar sem erros de TypeScri
 | 07    | Fechamento do SecQuest 1.0: uso diário e início automático com o Windows | Concluída | [07-fechamento.md](docs/etapas/07-fechamento.md) |
 | 08    | README público, preparação de segurança e teste de clone limpo | Concluída | [08-documentacao-publica.md](docs/etapas/08-documentacao-publica.md) |
 | 09    | Alertas do Dependabot e atualização segura de dependências | Concluída | [09-dependencias.md](docs/etapas/09-dependencias.md) |
+| 10    | Proteção contra requisições de outros sites (CSRF e DNS rebinding) | Em conferência | [10-protecao-de-origem.md](docs/etapas/10-protecao-de-origem.md) |
 
 O inventário de itens do protótipo e o status de cada um estão em [paridade-prototipo.md](docs/paridade-prototipo.md). **A versão 1.0 é a Etapa 07**; o número 06 fica reservado para o quiz e a trilha.
 
@@ -620,7 +664,6 @@ O inventário de itens do protótipo e o status de cada um estão em [paridade-p
 | Atualização futura: aviso diário (notificação) | De o Galdino decidir horário e canal. |
 | Atualização futura: servidor próprio (notebook) | De o Galdino escolher o sistema e preparar o equipamento (seção 9). |
 | Atualização futura: backup automático | De o Galdino decidir onde guardar e com que frequência. Hoje o backup é manual (seção 8). |
-| Atualização futura: checagem de `Origin`/`Host` nas rotas `POST` | Aprovação do Galdino (seção 10, "Limitação conhecida"). |
 
 ---
 
@@ -638,7 +681,11 @@ O inventário de itens do protótipo e o status de cada um estão em [paridade-p
 | Linux (seção 9.2) e `pwsh` rodando o `gerar-pacote.ps1` | **[Não testado]** | - |
 | iPhone / Safari | **[Não testado]** | - |
 | Transferência do dump por Taildrop ou `scp` | **[Não testado]** | - |
-| Checagem de origem nas rotas `POST` (CSRF/DNS rebinding) | Não implementada; descrita na seção 10 | - |
+| Proteção de origem (Etapa 10): 136 testes novos (Host aceito e recusado, as 10 rotas que alteram dados com 4 pedidos hostis cada, caminhos legítimos, GET, CORS e pré-voo, cabeçalhos de defesa, lista inválida); total 243 | Passam; os 107 testes antigos passam sem alteração | Etapa 10, 31/12/2026, Windows 11, JDK 21.0.13 |
+| Proteção de origem no clone limpo, com `curl.exe`, banco temporário e nome **falso** na lista: `Host` estranho e simulação de DNS rebinding dão `403`; `POST` com `Origin` de outro site e `Sec-Fetch-Site: cross-site` dá `403` sem gravar nada; `POST` do próprio site dá `201`; tela, `sw.js` e manifesto com os três cabeçalhos; pré-voo sem `Access-Control-Allow-Origin`; com a lista, `Host` e `Origin` do tipo Tailscale Serve (porta 8443, `https`) passam | Passou | Etapa 10, 31/12/2026, Windows 11, app na porta 18081 |
+| Proteção de origem no **celular real**, pelo Tailscale Serve, com o nome verdadeiro da máquina na lista | **[Não testado]** até o autor confirmar | - |
+| Lista `app.hosts-permitidos` pelo arquivo `application-local.properties` (o teste no clone usou a variável de ambiente) | **[Não testado]** pelo arquivo; é o mesmo mecanismo do banco (5.4) | - |
+| Uso com `npm run dev` (servidor de desenvolvimento do Vite) depois da Etapa 10 | **[Não testado]** | - |
 | Capturas de tela no README | Pendência opcional do autor | - |
 
 ---
