@@ -7,3 +7,8 @@
 spring.datasource.url=jdbc:postgresql://localhost:5432/secquest
 spring.datasource.username=secquest
 spring.datasource.password=TROQUE_PELA_SUA_SENHA
+
+# Acesso pelo celular (Tailscale): o nome da máquina que você digita no celular, entre https:// e :8443.
+# Sem esta linha, só localhost vale e o celular recebe 403. Só o nome, sem https://, porta ou barra.
+# Vários nomes: separe por vírgula. Não coloque o nome real em arquivo versionado.
+# app.hosts-permitidos=NOME-DA-MAQUINA.NOME-DA-TAILNET.ts.net
