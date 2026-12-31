@@ -10,7 +10,7 @@
 | **Data de Execução**  | 31 de Dezembro de 2026                                        |
 | **Responsável**       | Galdino                                                       |
 | **Ambiente**          | Windows 11, JDK 21.0.13, Node 24.18.0, npm 11.16.0, PostgreSQL 18.4 (cluster temporário), PowerShell 5.1 |
-| **Status**            | Em conferência (push e tag `etapa-09` só depois do "pode subir" do Galdino) |
+| **Status**            | Concluída (conferida e liberada pelo Galdino em 31/12/2026) |
 
 ---
 
@@ -83,7 +83,7 @@ Observação: o `glob 15` exige Node 20 ou 22 em diante (`engines: 20 || >=22`);
 
 ## 7. Próxima etapa
 
-Depois da conferência do Galdino: tag `etapa-09` e push. Depois: Etapa 05C (ícones), a migração para o notebook servidor e, se ele aprovar, o endurecimento HTTP.
+A tag `etapa-09` e o push foram feitos após a conferência do Galdino. A atualização do app em uso fica para depois da Etapa 10. Próximos: Etapa 05C (ícones), a migração para o notebook servidor e, se ele aprovar, o endurecimento HTTP.
 
 ---
 
