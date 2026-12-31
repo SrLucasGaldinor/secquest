@@ -11,7 +11,7 @@
 | **Ambiente**          | Aplicação local (Windows 11 testado; Linux como roteiro não testado), uso pessoal, sem login |
 | **Versão**            | 1.0 (Etapa 07)                                              |
 | **Licença**           | Código: MIT ([LICENSE](LICENSE)). Artes: domínio público, CC0 1.0 ([LICENSE-ARTE.md](LICENSE-ARTE.md)) |
-| **Status**            | Em uso diário; documentação pública em conferência (Etapa 08) |
+| **Status**            | Em uso diário; documentação pública concluída (Etapa 08) |
 
 ---
 
@@ -606,7 +606,7 @@ O `lint` não deve mostrar erros e o `build` deve terminar sem erros de TypeScri
 | 05    | Avatares finais (20 WebP, um por rank) | Concluída | [05-avatares-finais.md](docs/etapas/05-avatares-finais.md) |
 | 05B   | Arte final de 50 conquistas, 31 badges e 2 bônus de XP (WebP) | Concluída | [05b-arte-conquistas-badges.md](docs/etapas/05b-arte-conquistas-badges.md) |
 | 07    | Fechamento do SecQuest 1.0: uso diário e início automático com o Windows | Concluída | [07-fechamento.md](docs/etapas/07-fechamento.md) |
-| 08    | README público, preparação de segurança e teste de clone limpo | Em conferência | [08-documentacao-publica.md](docs/etapas/08-documentacao-publica.md) |
+| 08    | README público, preparação de segurança e teste de clone limpo | Concluída | [08-documentacao-publica.md](docs/etapas/08-documentacao-publica.md) |
 
 O inventário de itens do protótipo e o status de cada um estão em [paridade-prototipo.md](docs/paridade-prototipo.md). **A versão 1.0 é a Etapa 07**; o número 06 fica reservado para o quiz e a trilha.
 

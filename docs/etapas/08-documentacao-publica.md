@@ -10,7 +10,7 @@
 | **Data de Execução**  | 31 de Dezembro de 2026                                        |
 | **Responsável**       | Galdino                                                       |
 | **Ambiente**          | Windows 11, JDK 21.0.13, Node 24.18, PostgreSQL 18.4 (clusters temporários), PowerShell 5.1 |
-| **Status**            | Em conferência (o Galdino confere o README; a tag `etapa-08` e o push só depois) |
+| **Status**            | Concluída (README conferido pelo Galdino em 31/12/2026) |
 
 ---
 
@@ -116,7 +116,7 @@ Repetida depois de criar os arquivos novos (README, `SECURITY.md`, `LICENSE`, `L
 
 | # | Decisão |
 | - | ------- |
-| 1 | Repositório **público**; quem muda a visibilidade e as configurações do GitHub é o Galdino, depois da conferência. |
+| 1 | Repositório **público**; a visibilidade e as configurações do GitHub (regra na `main`, Secret scanning, Dependabot, CodeQL, relato privado de vulnerabilidades) são do Galdino e já estavam ligadas em 31/12/2026. |
 | 2 | Licença **MIT** para o código; artes em **CC0 1.0**. O titular da MIT é "Galdino (SrLucasGaldinor)" e ele pode trocar. |
 | 3 | README **só em português**. Roteiro Linux incluído e marcado **[Não testado]**. |
 | 4 | **E-mail dos commits mantido**; sem reescrever histórico e sem `--force`. |
@@ -138,7 +138,7 @@ Repetida depois de criar os arquivos novos (README, `SECURITY.md`, `LICENSE`, `L
 
 ## 7. Próxima etapa
 
-Depois da conferência do README pelo Galdino e da mudança de visibilidade dele, a tag `etapa-08` e o push desta etapa. Depois: Etapa 05C (ícones), a migração para o notebook servidor (README, seções 8 e 9) e, se ele aprovar, o endurecimento HTTP.
+A tag `etapa-08` e o push desta etapa foram feitos após a conferência do Galdino. Próximos: Etapa 05C (ícones), a migração para o notebook servidor (README, seções 8 e 9) e, se ele aprovar, o endurecimento HTTP.
 
 ---
 
